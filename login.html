@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>Get started — ResumeAI</title>
+  <style>
+
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+
+/* ─── AUTH NAV ─── */
+.auth-nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;height:60px;
+  display:flex;align-items:center;padding:0 2.5rem;
+  background:rgba(245,244,239,.94);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--rule);
+}
+.auth-nav .logo{margin-right:0}
+.nav-links{display:flex;align-items:center;gap:0;margin:0 auto 0 2rem}
+.nav-links a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s}
+.nav-links a:hover{color:var(--k)}
+.back-link{display:flex;align-items:center;gap:.35rem;font-size:.84rem;color:var(--mid);text-decoration:none;transition:color .15s;margin-left:1rem}
+.back-link:hover{color:var(--k)}
+.back-link svg{flex-shrink:0}
+
+/* ─── PAGE LAYOUT ─── */
+.auth-page{display:grid;grid-template-columns:1fr 1fr;flex:1;padding-top:60px;min-height:calc(100vh - 60px)}
+
+/* ─── LEFT — FORM ─── */
+.auth-form-col{
+  display:flex;align-items:center;justify-content:center;
+  padding:3.5rem 3rem;background:var(--w);border-right:1px solid var(--rule);
+  overflow-y:auto;
+}
+.form-inner{width:100%;max-width:380px}
+.auth-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.5rem}
+.auth-title{font-family:'Fraunces',serif;font-size:2rem;font-weight:800;letter-spacing:-.04em;line-height:1.06;margin-bottom:.38rem}
+.auth-desc{font-size:.88rem;color:var(--mid);line-height:1.65;margin-bottom:1.65rem}
+
+/* tabs */
+.tabs{display:flex;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:.22rem;gap:.22rem;margin-bottom:1.65rem}
+.tab-btn{flex:1;text-align:center;padding:.46rem;font-size:.84rem;font-weight:500;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--mid);border:none;background:transparent;font-family:'Geist',sans-serif}
+.tab-btn.on{background:var(--w);color:var(--k);box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.03)}
+
+/* oauth */
+.oauth-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:.6rem;
+  padding:.7rem;border:1px solid var(--rule);border-radius:9px;
+  background:var(--w);font-size:.875rem;font-weight:500;color:var(--k);
+  cursor:pointer;transition:all .2s;margin-bottom:.55rem;
+  font-family:'Geist',sans-serif;
+}
+.oauth-btn:hover{background:var(--bg);border-color:var(--mid);box-shadow:0 2px 8px rgba(0,0,0,.05);transform:translateY(-1px)}
+
+/* divider */
+.or-row{display:flex;align-items:center;gap:.75rem;margin:1rem 0}
+.or-line{flex:1;height:1px;background:var(--rule)}
+.or-txt{font-size:.74rem;color:var(--dim)}
+
+/* field */
+.field{margin-bottom:.95rem}
+.field-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
+.field-label{font-size:.72rem;font-weight:600;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+.forgot-btn{background:none;border:none;font-size:.78rem;color:var(--b);cursor:pointer;font-family:'Geist',sans-serif;padding:0;transition:opacity .15s}
+.forgot-btn:hover{opacity:.7;text-decoration:underline}
+.field-wrap{position:relative}
+.field-input{
+  width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:9px;
+  padding:.7rem .9rem;font-size:.88rem;color:var(--k);font-family:'Geist',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field-input:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(24,71,212,.08)}
+.field-input.bad{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.07)!important}
+.field-input::placeholder{color:var(--dim)}
+.pw-toggle{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--dim);padding:.2rem;transition:color .15s;display:flex;align-items:center}
+.pw-toggle:hover{color:var(--k)}
+.field-err{font-size:.73rem;color:#dc2626;margin-top:.25rem;display:none}
+.field-err.show{display:block}
+
+/* pw strength */
+.pw-bars{display:flex;gap:.22rem;margin-top:.35rem;height:3px}
+.pwb{flex:1;border-radius:2px;background:var(--rule);transition:background .3s}
+.pw-hint{font-size:.72rem;margin-top:.28rem;transition:color .3s;color:var(--dim)}
+
+/* submit */
+.submit-btn{
+  width:100%;background:var(--k);color:#fff;border:none;border-radius:9px;
+  padding:.78rem;font-family:'Geist',sans-serif;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s,transform .15s;margin-top:.3rem;
+  display:flex;align-items:center;justify-content:center;gap:.45rem;
+}
+.submit-btn:hover{opacity:.82;transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.5;pointer-events:none}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:none;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.terms-note{font-size:.73rem;color:var(--dim);text-align:center;margin-top:.85rem;line-height:1.6}
+.terms-note button{background:none;border:none;color:var(--mid);text-decoration:underline;cursor:pointer;font-size:.73rem;font-family:'Geist',sans-serif}
+.panel{display:none}.panel.on{display:block}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:800;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(6px)}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal{background:var(--w);border-radius:14px;padding:2.25rem;width:100%;max-width:380px;box-shadow:0 24px 64px rgba(0,0,0,.16);transform:translateY(10px);transition:transform .25s;position:relative}
+.modal-overlay.show .modal{transform:none}
+.modal-close{position:absolute;top:.85rem;right:.85rem;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mid);transition:all .15s}
+.modal-close:hover{background:var(--rule);color:var(--k)}
+.modal-h{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:700;letter-spacing:-.03em;margin-bottom:.38rem}
+.modal-p{font-size:.875rem;color:var(--mid);line-height:1.65;margin-bottom:1.4rem}
+
+/* ─── RIGHT — PREVIEW ─── */
+.auth-preview-col{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:4rem;background:var(--bg);position:relative;overflow:hidden;
+}
+.auth-preview-col::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(0,0,0,.04) 1px,transparent 1px);
+  background-size:22px 22px;pointer-events:none;
+  mask-image:radial-gradient(ellipse at center,black 35%,transparent 70%);
+}
+.preview-inner{position:relative;z-index:1;max-width:400px}
+.preview-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:2.2rem}
+.preview-heading{font-family:'Fraunces',serif;font-size:clamp(1.8rem,2.8vw,2.4rem);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin-bottom:1.35rem}
+.preview-heading em{font-style:italic;font-weight:400;color:var(--b)}
+.preview-points{display:flex;flex-direction:column;gap:.8rem;margin-bottom:2.5rem}
+.pp{display:flex;align-items:flex-start;gap:.7rem}
+.pp-ico{width:32px;height:32px;border-radius:8px;background:var(--bl);border:1px solid var(--bb);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--b)}
+.pp-h{font-size:.875rem;font-weight:600;color:var(--k);margin-bottom:.15rem}
+.pp-p{font-size:.8rem;color:var(--mid);line-height:1.55}
+
+/* resume preview card */
+.preview-card{
+  background:var(--w);border:1px solid var(--rule);border-radius:13px;
+  padding:1.35rem 1.5rem;
+  box-shadow:0 4px 8px rgba(0,0,0,.04),0 14px 36px rgba(0,0,0,.08);
+  transform:perspective(900px) rotateY(-4deg) rotateX(2deg);
+  animation:pcFloat 6s ease-in-out infinite;
+}
+@keyframes pcFloat{
+  0%,100%{transform:perspective(900px) rotateY(-4deg) rotateX(2deg) translateY(0)}
+  50%{transform:perspective(900px) rotateY(-4deg) rotateX(2deg) translateY(-7px)}
+}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.pc-label{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
+.pc-badge{background:var(--gl);color:#1a9c5b;font-size:.58rem;font-weight:700;padding:.14rem .45rem;border-radius:4px;border:1px solid rgba(26,156,91,.18);display:flex;align-items:center;gap:.25rem}
+.pc-bdot{width:5px;height:5px;border-radius:50%;background:#1a9c5b;animation:blink 1.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.pc-name{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;margin-bottom:.06rem}
+.pc-role{font-size:.62rem;color:var(--dim);margin-bottom:.7rem}
+.pc-rule{height:1px;background:var(--rule);margin-bottom:.6rem}
+.pc-lines{display:flex;flex-direction:column;gap:.2rem}
+.pc-line{height:5px;border-radius:2px;background:rgba(0,0,0,.06)}
+.pc-line:nth-child(1){width:100%;background:linear-gradient(90deg,var(--b),rgba(24,71,212,.4))}
+.pc-line:nth-child(2){width:78%}.pc-line:nth-child(3){width:52%}
+.pc-tags{display:flex;gap:.2rem;margin-top:.5rem;flex-wrap:wrap}
+.pc-tag{font-size:.55rem;font-weight:500;padding:.1rem .34rem;border-radius:3px}
+.pc-tb{background:var(--bl);color:var(--b);border:1px solid var(--bb)}
+.pc-tg{background:var(--gl);color:#1a9c5b;border:1px solid rgba(26,156,91,.18)}
+
+@media(max-width:780px){.auth-page{grid-template-columns:1fr}.auth-preview-col{display:none}}
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- AUTH NAV -->
+<nav class="auth-nav">
+  <a href="index.html" class="logo">ResumeAI</a>
+  <div class="nav-links">
+    <a href="how-it-works.html">How it works</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="about.html">About</a>
+  </div>
+  <a href="index.html" class="back-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/></svg> Back to home</a>
+</nav>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="fp-modal" onclick="fpClose(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="fpHide()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="modal-h">Reset your password</div>
+    <div class="modal-p">Enter the email on your account and we'll send a reset link within a minute.</div>
+    <div class="field">
+      <div class="field-header"><label class="field-label">Email address</label></div>
+      <input class="field-input" type="email" id="fp-email" placeholder="you@email.com"/>
+      <div class="field-err" id="fp-err">Please enter a valid email address</div>
+    </div>
+    <button class="submit-btn" id="fp-btn" onclick="fpSubmit()">
+      <span id="fp-txt">Send reset link</span>
+      <div class="spin" id="fp-spin"></div>
+    </button>
+  </div>
+</div>
+
+<div class="auth-page">
+
+  <!-- ── FORM COLUMN ── -->
+  <div class="auth-form-col">
+    <div class="form-inner">
+      <div class="auth-eyebrow">Free to start</div>
+      <div class="auth-title" id="auth-title">Create your account</div>
+      <div class="auth-desc" id="auth-desc">Start tailoring resumes in under 2 minutes. No credit card needed.</div>
+
+      <div class="tabs">
+        <button class="tab-btn on" id="tab-su" onclick="setTab('su')">Sign up free</button>
+        <button class="tab-btn" id="tab-li" onclick="setTab('li')">Log in</button>
+      </div>
+
+      <!-- Google OAuth only -->
+      <button class="oauth-btn" onclick="oauthClick('Google')">
+        <svg width="16" height="16" viewBox="0 0 18 18"><path d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z" fill="#4285F4"/><path d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z" fill="#34A853"/><path d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z" fill="#FBBC05"/><path d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="or-row"><div class="or-line"></div><div class="or-txt">or with email</div><div class="or-line"></div></div>
+
+      <!-- SIGN UP -->
+      <div class="panel on" id="panel-su">
+        <div class="field">
+          <div class="field-header"><label class="field-label">Full name</label></div>
+          <input class="field-input" type="text" id="su-name" placeholder="Your full name" oninput="onNameInput(this.value)"/>
+          <div class="field-err" id="su-name-err">Please enter your name</div>
+        </div>
+        <div class="field">
+          <div class="field-header"><label class="field-label">Email address</label></div>
+          <input class="field-input" type="email" id="su-email" placeholder="you@email.com"/>
+          <div class="field-err" id="su-email-err">Please enter a valid email</div>
+        </div>
+        <div class="field">
+          <div class="field-header"><label class="field-label">Password</label></div>
+          <div class="field-wrap">
+            <input class="field-input" type="password" id="su-pw" placeholder="At least 8 characters" oninput="checkPW(this.value)" style="padding-right:3rem"/>
+            <button class="pw-toggle" type="button" id="su-pw-eye" onclick="togglePW('su-pw','su-pw-eye')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="pw-bars"><div class="pwb" id="pb0"></div><div class="pwb" id="pb1"></div><div class="pwb" id="pb2"></div><div class="pwb" id="pb3"></div></div>
+          <div class="pw-hint" id="pw-hint">Enter a password</div>
+          <div class="field-err" id="su-pw-err">Password must be at least 8 characters</div>
+        </div>
+        <button class="submit-btn" id="su-btn" onclick="submitSU()">
+          <span id="su-txt">Create free account</span>
+          <div class="spin" id="su-spin"></div>
+        </button>
+        <div class="terms-note">By signing up you agree to our <button onclick="showToast('Terms of service — coming soon')">Terms</button> and <button onclick="showToast('Privacy policy — coming soon')">Privacy Policy</button>.</div>
+      </div>
+
+      <!-- LOG IN -->
+      <div class="panel" id="panel-li">
+        <div class="field">
+          <div class="field-header"><label class="field-label">Email address</label></div>
+          <input class="field-input" type="email" id="li-email" placeholder="you@email.com"/>
+          <div class="field-err" id="li-email-err">Please enter a valid email</div>
+        </div>
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label">Password</label>
+            <button class="forgot-btn" onclick="fpShow()">Forgot password?</button>
+          </div>
+          <div class="field-wrap">
+            <input class="field-input" type="password" id="li-pw" placeholder="Your password" style="padding-right:3rem"/>
+            <button class="pw-toggle" type="button" id="li-pw-eye" onclick="togglePW('li-pw','li-pw-eye')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="field-err" id="li-pw-err">Please enter your password</div>
+        </div>
+        <button class="submit-btn" id="li-btn" onclick="submitLI()">
+          <span id="li-txt">Log in</span>
+          <div class="spin" id="li-spin"></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PREVIEW COLUMN ── -->
+  <div class="auth-preview-col">
+    <div class="preview-inner">
+      <div class="preview-eyebrow">ResumeAI</div>
+      <div class="preview-heading">Your resume,<br>tailored for <em>every job.</em></div>
+      <div class="preview-points">
+        <div class="pp">
+          <div class="pp-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg></div>
+          <div><div class="pp-h">AI rewrites your bullets</div><div class="pp-p">Matches the exact language of each job description. Naturally, not stuffed.</div></div>
+        </div>
+        <div class="pp">
+          <div class="pp-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+          <div><div class="pp-h">ATS score before you apply</div><div class="pp-p">Know your keyword match rate before a recruiter ever reads your resume.</div></div>
+        </div>
+        <div class="pp">
+          <div class="pp-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+          <div><div class="pp-h">Clean PDF in seconds</div><div class="pp-p">ATS-safe formatting. Export as PDF or Word, ready to send.</div></div>
+        </div>
+      </div>
+      <div class="preview-card">
+        <div class="pc-top">
+          <div class="pc-label">Tailored for <span id="pc-company">your next role</span></div>
+          <div class="pc-badge"><div class="pc-bdot"></div>ATS Ready</div>
+        </div>
+        <div class="pc-name" id="pc-name">Your name here</div>
+        <div class="pc-role" id="pc-role">Your job title</div>
+        <div class="pc-rule"></div>
+        <div class="pc-lines">
+          <div class="pc-line"></div><div class="pc-line"></div><div class="pc-line"></div>
+        </div>
+        <div class="pc-tags">
+          <span class="pc-tag pc-tb" id="pc-tag1">Your skills</span>
+          <span class="pc-tag pc-tg" id="pc-tag2">Will show here</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// tab switcher
+function setTab(t){
+  ['su','li'].forEach(k=>{
+    document.getElementById('tab-'+k).classList.toggle('on',k===t);
+    document.getElementById('panel-'+k).classList.toggle('on',k===t);
+  });
+  const titles={su:'Create your account',li:'Welcome back'};
+  const descs={su:'Start tailoring resumes in under 2 minutes. No credit card needed.',li:'Log in to your ResumeAI account.'};
+  document.getElementById('auth-title').textContent=titles[t];
+  document.getElementById('auth-desc').textContent=descs[t];
+}
+
+// live name → preview card gimmick
+const defaultName='Your name here';
+const defaultRole='Your job title';
+const nameRoles={'jordan':'Product Manager','alex':'Software Engineer','sarah':'UX Designer','maya':'Designer','james':'Engineer','david':'Developer','emily':'Marketing Manager','michael':'Data Analyst','olivia':'Product Designer','noah':'Backend Engineer'};
+function onNameInput(v){
+  const nameEl=document.getElementById('pc-name');
+  const roleEl=document.getElementById('pc-role');
+  const tag1=document.getElementById('pc-tag1');
+  const tag2=document.getElementById('pc-tag2');
+  const compEl=document.getElementById('pc-company');
+  if(!nameEl)return;
+  const clean=v.trim();
+  if(!clean){nameEl.textContent=defaultName;roleEl.textContent=defaultRole;tag1.textContent='Your skills';tag2.textContent='Will show here';compEl.textContent='your next role';return;}
+  nameEl.textContent=clean;
+  const first=clean.split(' ')[0].toLowerCase();
+  const role=nameRoles[first]||'Professional';
+  roleEl.textContent=role;
+  const roleSkills={
+    'Product Manager':['Roadmapping','Agile','Data Analysis'],
+    'Software Engineer':['React','Node.js','Python'],
+    'UX Designer':['Figma','UX Research','Prototyping'],
+    'Designer':['Figma','Design Systems','UI'],
+    'Engineer':['TypeScript','APIs','Databases'],
+    'Developer':['JavaScript','React','Node.js'],
+    'Marketing Manager':['SEO','Content Strategy','Analytics'],
+    'Data Analyst':['SQL','Python','Tableau'],
+    'Product Designer':['Figma','User Research','Wireframing'],
+    'Backend Engineer':['Go','Python','Kubernetes'],
+    'Professional':['Communication','Leadership','Strategy'],
+  };
+  const skills=roleSkills[role]||['Skill 1','Skill 2','Skill 3'];
+  tag1.textContent=skills[0]||'';
+  tag2.textContent=skills[1]||'';
+  compEl.textContent='a tailored role';
+}
+
+// pw visibility
+function togglePW(inputId,btnId){
+  const inp=document.getElementById(inputId);
+  const btn=document.getElementById(btnId);
+  const isText=inp.type==='text';
+  inp.type=isText?'password':'text';
+  btn.innerHTML=isText?`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+}
+
+// pw strength
+function checkPW(v){
+  const s=(v.length>=8?1:0)+(v.length>=12?1:0)+(/[A-Z]/.test(v)&&/[0-9]/.test(v)?1:0)+(/[^A-Za-z0-9]/.test(v)?1:0);
+  const cols={0:'var(--rule)',1:'#ef4444',2:'var(--amber,#c97d1a)',3:'var(--b)',4:'#1a9c5b'};
+  const hints={0:'Enter a password',1:'Too short',2:'Weak',3:'Good',4:'Strong'};
+  const hcols={0:'var(--dim)',1:'#ef4444',2:'var(--amber,#c97d1a)',3:'var(--b)',4:'#1a9c5b'};
+  [0,1,2,3].forEach(i=>{const b=document.getElementById('pb'+i);if(b)b.style.background=i<s?cols[s]:'var(--rule)';});
+  const h=document.getElementById('pw-hint');if(h){h.textContent=hints[s];h.style.color=hcols[s];}
+}
+
+// validation helpers
+const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function setErr(inpId,errId,show){
+  const i=document.getElementById(inpId);const e=document.getElementById(errId);
+  if(i)i.classList.toggle('bad',show);if(e)e.classList.toggle('show',show);
+}
+function clearErrs(){document.querySelectorAll('.field-input').forEach(i=>i.classList.remove('bad'));document.querySelectorAll('.field-err').forEach(e=>e.classList.remove('show'));}
+
+// loading state
+function setLoading(btnId,spinId,txtId,loading,label){
+  const b=document.getElementById(btnId);const s=document.getElementById(spinId);const t=document.getElementById(txtId);
+  if(b)b.disabled=loading;if(s)s.style.display=loading?'flex':'none';if(t&&label)t.textContent=label;
+}
+
+// sign up
+function submitSU(){
+  clearErrs();
+  const name=document.getElementById('su-name')?.value.trim();
+  const email=document.getElementById('su-email')?.value.trim();
+  const pw=document.getElementById('su-pw')?.value||'';
+  let ok=true;
+  if(!name){setErr('su-name','su-name-err',true);ok=false;}
+  if(!isEmail(email)){setErr('su-email','su-email-err',true);ok=false;}
+  if(pw.length<8){setErr('su-pw','su-pw-err',true);ok=false;}
+  if(!ok)return;
+  setLoading('su-btn','su-spin','su-txt',true,'Creating account…');
+  setTimeout(()=>{
+    setLoading('su-btn','su-spin','su-txt',false,'Create free account');
+    showToast('Account created — welcome to ResumeAI!','ok');
+    setTimeout(()=>window.location.href='dashboard.html',1000);
+  },1500);
+}
+
+// log in
+function submitLI(){
+  clearErrs();
+  const email=document.getElementById('li-email')?.value.trim();
+  const pw=document.getElementById('li-pw')?.value||'';
+  let ok=true;
+  if(!isEmail(email)){setErr('li-email','li-email-err',true);ok=false;}
+  if(!pw){setErr('li-pw','li-pw-err',true);ok=false;}
+  if(!ok)return;
+  setLoading('li-btn','li-spin','li-txt',true,'Logging in…');
+  setTimeout(()=>{
+    setLoading('li-btn','li-spin','li-txt',false,'Log in');
+    showToast('Logged in successfully','ok');
+    setTimeout(()=>window.location.href='dashboard.html',1000);
+  },1500);
+}
+
+// oauth
+function oauthClick(p){showToast(p+' sign-in — coming soon. Use email for now.');}
+
+// forgot pw modal
+function fpShow(){document.getElementById('fp-modal').classList.add('show');setTimeout(()=>document.getElementById('fp-email')?.focus(),250);}
+function fpHide(){document.getElementById('fp-modal').classList.remove('show');}
+function fpClose(e){if(e.target===document.getElementById('fp-modal'))fpHide();}
+function fpSubmit(){
+  const email=document.getElementById('fp-email')?.value.trim();
+  const err=document.getElementById('fp-err');
+  if(!isEmail(email)){if(err)err.classList.add('show');return;}
+  if(err)err.classList.remove('show');
+  setLoading('fp-btn','fp-spin','fp-txt',true,'Sending…');
+  setTimeout(()=>{
+    setLoading('fp-btn','fp-spin','fp-txt',false,'Send reset link');
+    fpHide();showToast('Reset link sent — check your inbox','ok');
+  },1400);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fpHide();});
+
+// clear err on input change
+document.querySelectorAll('.field-input').forEach(inp=>{
+  inp.addEventListener('input',()=>{inp.classList.remove('bad');const n=inp.closest('.field')?.querySelector('.field-err');if(n)n.classList.remove('show');});
+});
+
+
+(()=>{
+  // scroll progress + nav raise
+  window.addEventListener('scroll',()=>{
+    const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+    const spb=document.getElementById('spb');if(spb&&h>0)spb.style.width=(s/h*100)+'%';
+    const nav=document.getElementById('main-nav');if(nav)nav.classList.toggle('raised',s>8);
+  },{passive:true});
+  // active nav link
+  const page=location.pathname.split('/').pop().replace('.html','');
+  document.querySelectorAll('[data-page]').forEach(a=>{
+    if(a.dataset.page===page)a.classList.add('active');
+  });
+  // reveal on scroll
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.07});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+})();
+// toast
+let _tT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+</script>
+</body>
+</html>

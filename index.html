@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>ResumeAI — Land the Job — ResumeAI</title>
+  <style>
+
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1220px;margin:0 auto;padding:80px 2.5rem 60px;gap:2rem}
+.hl>*{opacity:0;transform:translateY(22px);animation:rise .65s ease forwards}
+.hl>*:nth-child(1){animation-delay:.05s}.hl>*:nth-child(2){animation-delay:.13s}.hl>*:nth-child(3){animation-delay:.21s}.hl>*:nth-child(4){animation-delay:.29s}.hl>*:nth-child(5){animation-delay:.37s}
+@keyframes rise{to{opacity:1;transform:none}}
+.kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--b);background:var(--bl);border:1px solid var(--bb);border-radius:100px;padding:.28rem .9rem;margin-bottom:1.8rem}
+.kdot{width:5px;height:5px;background:var(--b);border-radius:50%;animation:bdot 2s ease infinite}
+@keyframes bdot{0%,100%{opacity:1}50%{opacity:.18}}
+h1.hh{font-family:'Fraunces',serif;font-size:clamp(2.8rem,4.1vw,4.4rem);font-weight:800;line-height:1.04;letter-spacing:-.035em;margin-bottom:1.35rem}
+h1.hh em{font-style:italic;font-weight:400;color:var(--b)}
+.sub{font-size:.97rem;color:var(--mid);line-height:1.78;max-width:420px;margin-bottom:2.1rem}
+.hbtns{display:flex;gap:.65rem;margin-bottom:2.35rem}
+.hb1{display:inline-flex;align-items:center;gap:.4rem;background:var(--k);color:#fff;font-family:'Geist',sans-serif;font-size:.875rem;font-weight:500;padding:.72rem 1.5rem;border-radius:9px;text-decoration:none;transition:opacity .18s,transform .18s}
+.hb1:hover{opacity:.82;transform:translateY(-1px)}
+.hb2{display:inline-flex;align-items:center;gap:.35rem;background:var(--w);color:var(--k);font-family:'Geist',sans-serif;font-size:.875rem;padding:.72rem 1.5rem;border-radius:9px;border:1px solid var(--rule);text-decoration:none;transition:all .18s}
+.hb2:hover{background:rgba(0,0,0,.025);border-color:var(--mid);transform:translateY(-1px)}
+.proof{display:flex;align-items:center;gap:.75rem}
+.avrow{display:flex}
+.pav{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--bg);margin-left:-8px;font-size:.56rem;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center}
+.pav:first-child{margin-left:0}
+.pav1{background:linear-gradient(135deg,#f59e0b,#ef4444)}.pav2{background:linear-gradient(135deg,#10b981,#0ea5e9)}.pav3{background:linear-gradient(135deg,#818cf8,#ec4899)}.pav4{background:linear-gradient(135deg,#f97316,#facc15)}
+.proof-txt{font-size:.76rem;color:var(--dim)}.proof-txt strong{color:var(--k)}
+/* hero right */
+.hero-r{position:relative;display:flex;align-items:center;justify-content:center;padding:1rem 1rem 1rem 0;opacity:0;animation:rise .8s .3s ease forwards}
+.hero-r::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.065) 1px,transparent 1px);background-size:20px 20px;mask-image:radial-gradient(ellipse at 55% 50%,black 38%,transparent 70%);pointer-events:none;border-radius:24px}
+.scene{perspective:1100px}
+.rcard{width:360px;background:var(--w);border:1px solid var(--rule);border-radius:16px;padding:2rem;box-shadow:0 2px 4px rgba(0,0,0,.03),0 12px 32px rgba(0,0,0,.06),0 40px 80px rgba(0,0,0,.08);transform:perspective(1100px) rotateY(-7deg) rotateX(3deg);animation:cf 7s ease-in-out infinite 1.4s;will-change:transform;cursor:default;transition:transform .6s cubic-bezier(.23,1,.32,1)}
+@keyframes cf{0%,100%{transform:perspective(1100px) rotateY(-7deg) rotateX(3deg) translateY(0)}50%{transform:perspective(1100px) rotateY(-7deg) rotateX(3deg) translateY(-9px)}}
+.b-ats{position:absolute;top:4%;right:0;background:var(--w);border:1px solid var(--rule);border-radius:14px;padding:.8rem 1.05rem;box-shadow:0 4px 20px rgba(0,0,0,.08);min-width:148px;z-index:10;animation:f1 4.2s ease-in-out infinite}
+@keyframes f1{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.ba-lbl{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem}
+.ba-score{font-family:'Fraunces',serif;font-size:2rem;font-weight:700;line-height:1;color:#1a9c5b}
+.ba-sub{font-size:.63rem;color:#1a9c5b;margin-top:.08rem}
+.ba-bar{height:4px;background:rgba(0,0,0,.06);border-radius:2px;margin-top:.4rem;overflow:hidden}
+.ba-fill{height:100%;width:0;background:linear-gradient(90deg,#1a9c5b,#34d399);border-radius:2px;transition:width 1.6s ease 1s}
+.b-job{position:absolute;bottom:7%;left:-2%;background:var(--w);border:1px solid var(--rule);border-radius:14px;padding:.8rem 1.05rem;box-shadow:0 4px 20px rgba(0,0,0,.08);min-width:185px;z-index:10;animation:f2 5.3s ease-in-out infinite}
+@keyframes f2{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
+.bj-lbl{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.2rem}
+.bj-co{font-weight:600;font-size:.86rem;margin-bottom:.07rem}
+.bj-role{font-size:.68rem;color:var(--mid)}
+.bj-tag{display:inline-flex;align-items:center;gap:.25rem;margin-top:.45rem;background:var(--bl);color:var(--b);font-size:.6rem;font-weight:600;padding:.16rem .5rem;border-radius:5px}
+.rn{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.08rem}
+.rt{font-size:.68rem;color:var(--dim);margin-bottom:.95rem}
+.rd{height:1px;background:var(--rule);margin-bottom:.8rem}
+.rs{font-size:.55rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.38rem;margin-top:.65rem}
+.rl{height:6px;border-radius:3px;background:rgba(0,0,0,.06);margin-bottom:.24rem;overflow:hidden}
+.rf{height:100%;width:0;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.rb{background:linear-gradient(90deg,var(--b),rgba(24,71,212,.4))}.ri{background:linear-gradient(90deg,var(--k),rgba(13,12,10,.3))}.rdd{background:rgba(0,0,0,.16)}
+.ch{display:flex;flex-wrap:wrap;gap:.26rem;margin-top:.42rem}
+.cp{font-size:.6rem;font-weight:500;padding:.15rem .48rem;border-radius:4px;opacity:0;transform:scale(.8) translateY(4px);transition:opacity .3s,transform .3s}
+.cp.on{opacity:1;transform:none}
+.cp-b{background:var(--bl);color:var(--b);border:1px solid var(--bb)}.cp-g{background:var(--gl);color:#1a9c5b;border:1px solid rgba(26,156,91,.16)}
+
+/* LOGO BAR */
+.logobar{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.85rem 0;overflow:hidden;background:var(--w)}
+.lbar{display:flex;align-items:center;gap:2.5rem;animation:lbar 30s linear infinite;white-space:nowrap;width:max-content}
+@keyframes lbar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lb-name{font-family:'Fraunces',serif;font-style:italic;font-size:.92rem;font-weight:700;color:#c5bfb5;letter-spacing:-.01em;cursor:default;user-select:none;transition:color .18s}
+.lb-name:hover{color:var(--k)}
+.lb-sep{color:var(--rule);font-size:.75rem}
+
+/* HOW IT WORKS */
+.how-section{padding:7rem 0;background:var(--w);border-top:1px solid var(--rule)}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+.how-steps{display:flex;flex-direction:column}
+.how-step{display:grid;grid-template-columns:46px 1fr;gap:.85rem;padding:1.4rem .5rem;border-bottom:1px solid var(--rule);cursor:pointer;border-radius:9px;transition:background .2s;margin:0 -.5rem}
+.how-step:first-child{border-top:1px solid var(--rule)}
+.how-step:hover{background:var(--bg)}
+.hs-num{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.04);border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:var(--dim);flex-shrink:0;margin-top:.06rem;transition:all .3s}
+.how-step.act .hs-num{background:var(--k);color:#fff;border-color:var(--k);box-shadow:0 0 0 4px rgba(13,12,10,.07)}
+.hs-body h3{font-family:'Fraunces',serif;font-size:1.02rem;font-weight:700;margin-bottom:.26rem;transition:color .2s}
+.how-step.act .hs-body h3{color:var(--b)}
+.hs-body p{font-size:.875rem;color:var(--mid);line-height:1.65}
+.hs-bar{height:2px;background:var(--b);margin-top:.72rem;transform:scaleX(0);transform-origin:left;transition:transform 4s linear}
+.how-step.act .hs-bar{transform:scaleX(1)}
+.hp{background:var(--bg);border:1px solid var(--rule);border-radius:14px;overflow:hidden;box-shadow:0 4px 8px rgba(0,0,0,.04),0 14px 44px rgba(0,0,0,.06);position:sticky;top:80px}
+.hp-bar{display:flex;align-items:center;gap:.38rem;padding:.68rem 1.1rem;background:rgba(0,0,0,.02);border-bottom:1px solid var(--rule)}
+.hpd{width:9px;height:9px;border-radius:50%}
+.hpd-r{background:#ff5f57}.hpd-y{background:#febc2e}.hpd-g{background:#28c840}
+.hp-url{margin-left:.5rem;font-size:.67rem;color:var(--dim);background:var(--w);border:1px solid var(--rule);border-radius:5px;padding:.2rem .68rem;flex:1;max-width:240px}
+.hp-scr{display:none;padding:1.65rem;animation:sfade .32s ease}
+.hp-scr.on{display:block}
+@keyframes sfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.uz{border:1.5px dashed var(--rule);border-radius:11px;padding:1.75rem;text-align:center;background:var(--w);transition:all .2s;cursor:pointer}
+.uz:hover{border-color:var(--b);background:var(--bl)}
+.uz-ico{color:var(--dim);margin-bottom:.55rem;display:flex;justify-content:center}
+.uz-main{font-size:.84rem;color:var(--mid);margin-bottom:.25rem}.uz-main strong{color:var(--b);font-weight:500}
+.uz-hint{font-size:.7rem;color:var(--dim)}
+.uz-fmts{display:flex;justify-content:center;gap:.38rem;margin-top:.95rem}
+.uz-fmt{font-size:.6rem;font-weight:600;padding:.12rem .42rem;border-radius:4px;background:rgba(24,71,212,.08);color:var(--b);border:1px solid var(--bb)}
+.jd-lbl{font-size:.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.48rem}
+.jd-box{background:var(--w);border:1px solid var(--rule);border-radius:9px;padding:.82rem;font-size:.78rem;color:var(--mid);line-height:1.65;height:88px;overflow:hidden;margin-bottom:.82rem;font-family:'Geist',sans-serif}
+.jd-cur{display:inline-block;width:2px;height:.85em;background:var(--b);vertical-align:-.05em;animation:cur .8s step-end infinite}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+.mbars{display:flex;flex-direction:column;gap:.48rem}
+.mrow{display:flex;align-items:center;gap:.72rem}
+.mlbl{font-size:.72rem;color:var(--mid);width:72px;flex-shrink:0}
+.mtrk{flex:1;height:5px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden}
+.mfil{height:100%;border-radius:3px;width:0;transition:width 1.1s ease}
+.mfb{background:var(--b)}.mfg{background:#1a9c5b}
+.mpct{font-size:.7rem;font-weight:600;color:var(--mid);width:28px}
+.xopts{display:flex;flex-direction:column;gap:.58rem}
+.xopt{display:flex;align-items:center;gap:.78rem;padding:.8rem .95rem;border:1px solid var(--rule);border-radius:9px;cursor:pointer;transition:all .2s;background:var(--w);text-decoration:none;color:var(--k)}
+.xopt:hover{border-color:var(--b);background:var(--bl);transform:translateX(3px)}
+.xopt-ico{color:var(--mid);flex-shrink:0}
+.xopt:hover .xopt-ico{color:var(--b)}
+.xopt-name{font-size:.875rem;font-weight:500}
+.xopt-desc{font-size:.7rem;color:var(--dim)}
+.xopt-arr{margin-left:auto;color:var(--dim);transition:transform .2s}
+.xopt:hover .xopt-arr{transform:translateX(3px);color:var(--b)}
+
+/* BEFORE / AFTER */
+.ba-section{padding:7rem 0;background:var(--bg);border-top:1px solid var(--rule)}
+.ba-head{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.25rem}
+.ba-card{background:var(--w);border:1px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:0 4px 8px rgba(0,0,0,.04),0 18px 52px rgba(0,0,0,.06);display:grid;grid-template-columns:1fr 40px 1fr}
+.mc{padding:2.1rem}
+.mc-a{background:#fafaf8}.mc-b2{background:#fafffc}
+.mc-tag{display:inline-flex;align-items:center;gap:.36rem;font-size:.63rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .6rem;border-radius:5px;margin-bottom:1rem}
+.mc-tag-bad{background:#fef2f2;color:#dc2626;border:1px solid rgba(220,38,38,.14)}
+.mc-tag-good{background:var(--gl);color:#1a9c5b;border:1px solid rgba(26,156,91,.18)}
+.mc-score{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.95rem}
+.mc-sl{font-size:.7rem;color:var(--dim)}
+.mc-sv{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:800}
+.mc-sv-bad{color:rgba(220,38,38,.32)}.mc-sv-good{color:#1a9c5b}
+.mc-bul{font-size:.84rem;line-height:1.65;margin-bottom:.65rem;padding:.6rem .75rem;border-radius:8px;display:flex;align-items:flex-start;gap:.45rem}
+.mc-bul::before{flex-shrink:0;margin-top:.1rem}
+.mc-bul-bad{color:rgba(0,0,0,.3);background:rgba(0,0,0,.022)}
+.mc-bul-bad::before{content:'·';color:rgba(0,0,0,.18);font-size:1rem}
+.mc-bul-good{color:var(--k);background:var(--gl);border:1px solid rgba(26,156,91,.12);opacity:0;transform:translateX(10px);transition:opacity .55s,transform .55s}
+.mc-bul-good.show{opacity:1;transform:none}
+.mc-bul-good::before{content:'✓';color:#1a9c5b;font-size:.73rem}
+.kw{color:var(--b);font-weight:500;background:var(--bl);border-radius:2px;padding:0 .14rem}
+.kwg{color:#1a9c5b;font-weight:500}
+.mc-bar-row{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--rule)}
+.mc-bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.36rem}
+.mc-bar-lbl{font-size:.7rem;color:var(--mid)}
+.mc-bar-val{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:800}
+.mc-bar-val-bad{color:rgba(0,0,0,.2)}.mc-bar-val-good{color:#1a9c5b}
+.mc-trk{height:5px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden}
+.mc-fil{height:100%;border-radius:3px;transition:width 1.8s cubic-bezier(.4,0,.2,1)}
+.mc-mid{border-left:1px solid var(--rule);border-right:1px solid var(--rule);background:var(--bg);display:flex;align-items:center;justify-content:center}
+.mc-arr{width:26px;height:26px;border-radius:50%;background:var(--k);color:#fff;display:flex;align-items:center;justify-content:center}
+
+/* FEATURES */
+.feats-section{padding:7rem 0;background:var(--w);border-top:1px solid var(--rule)}
+.feats-head{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.25rem}
+.fg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.fg{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:1.9rem;position:relative;overflow:hidden;cursor:default;transition:transform .38s cubic-bezier(.23,1,.32,1),box-shadow .38s,border-color .32s}
+.fg:hover{transform:perspective(700px) rotateX(-5deg) rotateY(5deg) translateY(-7px);box-shadow:0 24px 56px rgba(0,0,0,.1);border-color:rgba(0,0,0,.14)}
+.fg::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--b),#1a9c5b);transform:scaleX(0);transform-origin:left;transition:transform .36s}
+.fg:hover::before{transform:scaleX(1)}
+.fg::after{content:attr(data-n);position:absolute;bottom:-10px;right:10px;font-family:'Fraunces',serif;font-size:4.5rem;font-weight:800;color:rgba(0,0,0,.04);line-height:1;pointer-events:none;transition:transform .3s,color .3s}
+.fg:hover::after{transform:translateY(-7px);color:rgba(0,0,0,.06)}
+.fg-ico{width:42px;height:42px;border-radius:11px;background:var(--w);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;color:var(--mid);margin-bottom:1rem;transition:background .22s,border-color .22s,transform .28s,box-shadow .28s}
+.fg:hover .fg-ico{background:var(--bl);border-color:var(--bb);color:var(--b);transform:rotate(-6deg) scale(1.1);box-shadow:0 5px 16px rgba(24,71,212,.15)}
+.fg-h{font-family:'Fraunces',serif;font-size:1.02rem;font-weight:700;margin-bottom:.36rem;letter-spacing:-.01em}
+.fg-p{font-size:.875rem;color:var(--mid);line-height:1.65}
+
+/* CTA SECTION */
+.cta-wrap{padding:2.5rem 2.5rem 6rem;background:var(--bg)}
+.cta-box{max-width:1060px;margin:0 auto;border-radius:20px;background:var(--k2);padding:5.5rem 4rem;text-align:center;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(24,71,212,.18),transparent 65%);top:50%;left:18%;transform:translate(-50%,-50%);pointer-events:none}
+.cta-box::after{content:'';position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(26,156,91,.08),transparent 65%);top:50%;right:10%;transform:translate(50%,-50%);pointer-events:none}
+.cta-sweep{position:absolute;top:-50%;left:-60%;width:28%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.03),transparent);transform:skewX(-18deg);animation:sw 8s ease-in-out infinite;pointer-events:none}
+@keyframes sw{0%,100%{left:-60%}50%{left:140%}}
+.cta-h{font-family:'Fraunces',serif;font-size:clamp(2.1rem,4vw,3.4rem);font-weight:800;letter-spacing:-.04em;line-height:1.06;color:#fff;margin-bottom:.9rem;position:relative}
+.cta-h em{font-style:italic;font-weight:400;color:rgba(255,255,255,.36)}
+.cta-p{font-size:.95rem;color:rgba(255,255,255,.34);line-height:1.72;max-width:420px;margin:0 auto 2.4rem;position:relative}
+.cta-row{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;position:relative}
+.cta-main{display:inline-flex;align-items:center;gap:.38rem;background:#fff;color:var(--k);font-family:'Geist',sans-serif;font-size:.9rem;font-weight:600;padding:.86rem 2.2rem;border-radius:10px;text-decoration:none;transition:all .2s}
+.cta-main:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.cta-ghost{color:rgba(255,255,255,.38);font-family:'Geist',sans-serif;font-size:.86rem;padding:.86rem 1.5rem;border-radius:10px;border:1px solid rgba(255,255,255,.1);text-decoration:none;transition:all .2s}
+.cta-ghost:hover{color:rgba(255,255,255,.72);border-color:rgba(255,255,255,.22)}
+.cta-note{margin-top:1.4rem;font-size:.74rem;color:rgba(255,255,255,.2);position:relative}
+
+  </style>
+</head>
+<body>
+<div id="spb"></div>
+<nav id="main-nav">
+  <a href="index.html" class="logo">ResumeAI</a>
+  <ul class="nl">
+    <li><a href="how-it-works.html" data-page="how-it-works">How it works</a></li>
+    <li><a href="pricing.html" data-page="pricing">Pricing</a></li>
+    <li><a href="about.html" data-page="about">About</a></li>
+    <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+    <li><a href="login.html" class="btn-nav">Get started</a></li>
+  </ul>
+</nav>
+<div class="toast" id="toast"></div>
+
+
+<div style="max-width:1220px;margin:0 auto">
+<div class="hero">
+  <div class="hl">
+    <div class="kicker"><div class="kdot"></div>Free to start · No card needed</div>
+    <h1 class="hh">Land the job with a resume that <em>actually fits.</em></h1>
+    <p class="sub">Paste any job description. AI rewrites your resume to match — keywords, tone, structure — in seconds.</p>
+    <div class="hbtns">
+      <a href="login.html" class="hb1">Build my resume <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></a>
+      <a href="how-it-works.html" class="hb2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> How it works</a>
+    </div>
+    <div class="proof">
+      <div class="avrow"><div class="pav pav1">A</div><div class="pav pav2">M</div><div class="pav pav3">J</div><div class="pav pav4">S</div></div>
+      <p class="proof-txt">Join people actively job searching with ResumeAI</p>
+    </div>
+  </div>
+  <div class="hero-r">
+    <div class="b-ats"><div class="ba-lbl">ATS Score</div><div class="ba-score">94%</div><div class="ba-sub">Ready to apply</div><div class="ba-bar"><div class="ba-fill" id="baf"></div></div></div>
+    <div class="b-job"><div class="bj-lbl">Tailored for</div><div class="bj-co">Senior PM Role</div><div class="bj-role">Growth &amp; Monetisation</div><div class="bj-tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Matched in 11s</div></div>
+    <div class="scene"><div class="rcard" id="rcard">
+      <div class="rn">Your Name</div>
+      <div class="rt">Your Job Title · Location</div>
+      <div class="rd"></div>
+      <div class="rs">Summary</div>
+      <div class="rl" style="width:100%"><div class="rf rb" id="r0"></div></div>
+      <div class="rl" style="width:73%"><div class="rf ri" id="r1"></div></div>
+      <div class="rl" style="width:48%"><div class="rf rdd" id="r2"></div></div>
+      <div class="rs">Experience</div>
+      <div class="rl" style="width:100%"><div class="rf ri" id="r3"></div></div>
+      <div class="rl" style="width:73%"><div class="rf rb" id="r4"></div></div>
+      <div class="rl" style="width:100%"><div class="rf ri" id="r5"></div></div>
+      <div class="rl" style="width:48%"><div class="rf rdd" id="r6"></div></div>
+      <div class="rs">Skills</div>
+      <div class="ch">
+        <div class="cp cp-b" id="c0">Skill one</div><div class="cp cp-b" id="c1">Skill two</div>
+        <div class="cp cp-g" id="c2">Skill three</div><div class="cp cp-b" id="c3">Skill four</div>
+        <div class="cp cp-g" id="c4">Skill five</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+</div>
+
+<div class="logobar"><div class="lbar">
+  <span class="lb-name">Stripe</span><span class="lb-sep">·</span>
+  <span class="lb-name">Google</span><span class="lb-sep">·</span>
+  <span class="lb-name">Airbnb</span><span class="lb-sep">·</span>
+  <span class="lb-name">Vercel</span><span class="lb-sep">·</span>
+  <span class="lb-name">Linear</span><span class="lb-sep">·</span>
+  <span class="lb-name">Figma</span><span class="lb-sep">·</span>
+  <span class="lb-name">Notion</span><span class="lb-sep">·</span>
+  <span class="lb-name">OpenAI</span><span class="lb-sep">·</span>
+  <span class="lb-name">Anthropic</span><span class="lb-sep">·</span>
+  <span class="lb-name">Brex</span><span class="lb-sep">·</span>
+  <span class="lb-name">Stripe</span><span class="lb-sep">·</span>
+  <span class="lb-name">Google</span><span class="lb-sep">·</span>
+  <span class="lb-name">Airbnb</span><span class="lb-sep">·</span>
+  <span class="lb-name">Vercel</span><span class="lb-sep">·</span>
+  <span class="lb-name">Linear</span><span class="lb-sep">·</span>
+  <span class="lb-name">Figma</span><span class="lb-sep">·</span>
+  <span class="lb-name">Notion</span><span class="lb-sep">·</span>
+  <span class="lb-name">OpenAI</span><span class="lb-sep">·</span>
+  <span class="lb-name">Anthropic</span><span class="lb-sep">·</span>
+  <span class="lb-name">Brex</span><span class="lb-sep">·</span>
+</div></div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how-s">
+<div class="W">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.25rem" class="rv">
+    <div><div class="eyebrow">How it works</div><div class="page-h">From paste to hired.</div></div>
+    <div class="page-sub">Three steps. No template-picking, no font choosing. Just a resume tailored to the exact job.</div>
+  </div>
+  <div class="how-grid rv d1">
+    <div class="how-steps">
+      <div class="how-step act" onclick="goStep(0)" id="hs0">
+        <div class="hs-num">1</div>
+        <div class="hs-body"><h3>Upload your resume</h3><p>Drop your current file or fill a 2-minute form. We parse everything automatically.</p><div class="hs-bar"></div></div>
+      </div>
+      <div class="how-step" onclick="goStep(1)" id="hs1">
+        <div class="hs-num">2</div>
+        <div class="hs-body"><h3>Paste the job description</h3><p>The AI reads exactly what the employer wants and rewrites your resume to match — naturally.</p><div class="hs-bar"></div></div>
+      </div>
+      <div class="how-step" onclick="goStep(2)" id="hs2">
+        <div class="hs-num">3</div>
+        <div class="hs-body"><h3>Download and apply</h3><p>ATS-optimised in seconds. PDF or Word — clean, formatted, ready to send.</p><div class="hs-bar"></div></div>
+      </div>
+    </div>
+    <div class="hp">
+      <div class="hp-bar"><div class="hpd hpd-r"></div><div class="hpd hpd-y"></div><div class="hpd hpd-g"></div><div class="hp-url">app.resumeai.co</div></div>
+      <div class="hp-scr on" id="hp0">
+        <div class="uz">
+          <div class="uz-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+          <div class="uz-main"><strong>Drop your resume here</strong> or click to upload</div>
+          <div class="uz-hint">PDF · DOCX · TXT — or fill the quick form</div>
+          <div class="uz-fmts"><span class="uz-fmt">PDF</span><span class="uz-fmt">DOCX</span><span class="uz-fmt">TXT</span></div>
+        </div>
+      </div>
+      <div class="hp-scr" id="hp1">
+        <div class="jd-lbl">Job description</div>
+        <div class="jd-box"><span id="jd-typed"></span><span class="jd-cur" id="jd-cur"></span></div>
+        <div class="mbars">
+          <div class="mrow"><div class="mlbl">Keywords</div><div class="mtrk"><div class="mfil mfb" id="mb0"></div></div><div class="mpct">94%</div></div>
+          <div class="mrow"><div class="mlbl">Skills</div><div class="mtrk"><div class="mfil mfg" id="mb1"></div></div><div class="mpct">88%</div></div>
+          <div class="mrow"><div class="mlbl">Format</div><div class="mtrk"><div class="mfil mfb" id="mb2"></div></div><div class="mpct">97%</div></div>
+        </div>
+      </div>
+      <div class="hp-scr" id="hp2">
+        <div class="xopts">
+          <a href="#" class="xopt" onclick="showToast('PDF ready to download');return false"><div class="xopt-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div><div class="xopt-name">Download PDF</div><div class="xopt-desc">ATS-safe formatting</div></div><div class="xopt-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></a>
+          <a href="#" class="xopt" onclick="showToast('Word file ready');return false"><div class="xopt-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div><div class="xopt-name">Download Word</div><div class="xopt-desc">Editable .docx</div></div><div class="xopt-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></a>
+          <a href="#" class="xopt" onclick="showToast('Link copied to clipboard','ok');return false"><div class="xopt-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div><div class="xopt-name">Copy shareable link</div><div class="xopt-desc">Live resume URL</div></div><div class="xopt-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section class="ba-section" id="ba-s">
+<div class="W">
+  <div class="ba-head rv">
+    <div><div class="eyebrow">Before &amp; After</div><div class="page-h">Same experience.<br>Different result.</div></div>
+    <div class="page-sub">The AI rewrites your bullets in your voice — not generic filler. It matches the exact language the recruiter and their ATS system are looking for.</div>
+  </div>
+  <div class="ba-card rv d1">
+    <div class="mc mc-a">
+      <div class="mc-tag mc-tag-bad">Before</div>
+      <div class="mc-score"><span class="mc-sl">ATS match</span><span class="mc-sv mc-sv-bad">34%</span></div>
+      <div class="mc-bul mc-bul-bad">Worked on products and helped the team ship features on time.</div>
+      <div class="mc-bul mc-bul-bad">Used data to make product decisions and improve conversion.</div>
+      <div class="mc-bul mc-bul-bad">Collaborated with engineers and stakeholders on the roadmap.</div>
+      <div class="mc-bar-row"><div class="mc-bar-top"><span class="mc-bar-lbl">ATS score</span><span class="mc-bar-val mc-bar-val-bad">34%</span></div><div class="mc-trk"><div class="mc-fil" style="width:34%;background:rgba(220,38,38,.22)"></div></div></div>
+    </div>
+    <div class="mc-mid"><div class="mc-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></div>
+    <div class="mc mc-b2">
+      <div class="mc-tag mc-tag-good">After ResumeAI</div>
+      <div class="mc-score"><span class="mc-sl">ATS match</span><span class="mc-sv mc-sv-good" id="mc-sn">34%</span></div>
+      <div class="mc-bul mc-bul-good" id="mb0">Led <span class="kw">cross-functional</span> <span class="kw">agile</span> squad of 12 shipping <span class="kw">growth</span> features — MRR up 28% QoQ.</div>
+      <div class="mc-bul mc-bul-good" id="mb1">Applied <span class="kwg">data analysis</span> to run 40+ <span class="kwg">A/B tests</span> — improved activation 34%.</div>
+      <div class="mc-bul mc-bul-good" id="mb2">Owned <span class="kw">roadmapping</span> &amp; <span class="kw">stakeholder management</span> across 6 teams, zero missed deadlines.</div>
+      <div class="mc-bar-row"><div class="mc-bar-top"><span class="mc-bar-lbl">ATS score</span><span class="mc-bar-val mc-bar-val-good" id="mc-bv">34%</span></div><div class="mc-trk"><div class="mc-fil" id="mc-bf" style="width:34%;background:linear-gradient(90deg,var(--b),#1a9c5b)"></div></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FEATURES -->
+<section class="feats-section" id="feats">
+<div class="W">
+  <div class="feats-head rv">
+    <div><div class="eyebrow">Features</div><div class="page-h">Every tool built<br>to get you hired.</div></div>
+    <div class="page-sub">Not for resume collectors. For people actively applying who want more callbacks.</div>
+  </div>
+  <div class="fg-grid rv d1">
+    <div class="fg" data-n="01"><div class="fg-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg></div><div class="fg-h">Real AI tailoring</div><div class="fg-p">Rewrites your bullets to match the job description exactly. Your voice, not a template.</div></div>
+    <div class="fg" data-n="02"><div class="fg-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="fg-h">ATS score checker</div><div class="fg-p">Know your match before applying. See keyword gaps and fix them in one click.</div></div>
+    <div class="fg" data-n="03"><div class="fg-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div class="fg-h">Cover letter generator</div><div class="fg-p">Tailored cover letter matched to the role. In your tone. 30 seconds.</div></div>
+    <div class="fg" data-n="04"><div class="fg-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div><div class="fg-h">Application tracker</div><div class="fg-p">Track every application, version, and stage. No spreadsheets needed.</div></div>
+    <div class="fg" data-n="05"><div class="fg-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div class="fg-h">Clean export</div><div class="fg-p">PDF, Word, or shareable link. Formatting that holds in every ATS.</div></div>
+    <div class="fg" data-n="06"><div class="fg-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="fg-h">LinkedIn import</div><div class="fg-p">Pull your work history from LinkedIn. One click, zero retyping.</div></div>
+  </div>
+</div>
+</section>
+
+<!-- TESTIMONIALS DISABLED — re-enable when real reviews exist
+<section>...</section>
+-->
+
+<section class="cta-wrap">
+  <div class="cta-box rv">
+    <div class="cta-sweep"></div>
+    <div class="cta-h">Stop sending the same resume<br>to <em>every single job.</em></div>
+    <div class="cta-p">Paste a job description and watch it tailor your resume in real time. Free to start.</div>
+    <div class="cta-row">
+      <a href="login.html" class="cta-main">Build my resume free <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></a>
+      <a href="how-it-works.html" class="cta-ghost">See how it works</a>
+    </div>
+    <div class="cta-note">No credit card · 2 minutes to start · Cancel anytime</div>
+  </div>
+</section>
+<script>
+// hero animations
+[['r0',380],['r1',520],['r2',640],['r3',800],['r4',930],['r5',1040],['r6',1140]]
+  .forEach(([id,d])=>setTimeout(()=>{const e=document.getElementById(id);if(e)e.style.width='100%';},d));
+[0,1,2,3,4].forEach(i=>setTimeout(()=>{const c=document.getElementById('c'+i);if(c)c.classList.add('on');},1420+i*110));
+setTimeout(()=>{const f=document.getElementById('baf');if(f)f.style.width='94%';},900);
+
+// 3D parallax
+const rc=document.getElementById('rcard');
+let mx=0,my=0,cx=0,cy=0,raf=null;
+function tilt(){cx+=(mx-cx)*.07;cy+=(my-cy)*.07;if(rc)rc.style.transform=`perspective(1100px) rotateX(${cy}deg) rotateY(${cx}deg) translateY(-5px)`;raf=requestAnimationFrame(tilt);}
+document.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth-.5)*24;my=-(e.clientY/window.innerHeight-.5)*16;if(!raf){rc&&(rc.style.animation='none');raf=requestAnimationFrame(tilt);}});
+document.addEventListener('mouseleave',()=>{mx=0;my=0;setTimeout(()=>{if(raf){cancelAnimationFrame(raf);raf=null;}if(rc){rc.style.animation='';rc.style.transform='';}},700);});
+
+// how it works
+const jdText='Seeking a Senior PM to lead cross-functional agile teams in a growth-stage environment. Requirements: data-driven decision making, roadmapping experience, stakeholder management across engineering and design…';
+let stepTimer;
+function goStep(n){
+  clearTimeout(stepTimer);
+  [0,1,2].forEach(i=>{
+    const s=document.getElementById('hs'+i);s?.classList.toggle('act',i===n);
+    const bar=s?.querySelector('.hs-bar');
+    if(bar){bar.style.transition='none';bar.style.transform='scaleX(0)';void bar.offsetWidth;if(i===n){bar.style.transition='transform 4s linear';bar.style.transform='scaleX(1)';}}
+    document.getElementById('hp'+i)?.classList.toggle('on',i===n);
+  });
+  if(n===1){
+    const jdEl=document.getElementById('jd-typed');const cur=document.getElementById('jd-cur');
+    if(jdEl)jdEl.textContent='';if(cur)cur.style.display='inline-block';
+    let i=0;const ti=setInterval(()=>{if(jdEl)jdEl.textContent=jdText.slice(0,++i);if(i>=jdText.length){clearInterval(ti);if(cur)cur.style.display='none';}},20);
+    setTimeout(()=>[['mb0','94%'],['mb1','88%'],['mb2','97%']].forEach(([id,w],j)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.style.width=w;},j*200)),jdText.length*20+100);
+  }
+  stepTimer=setTimeout(()=>goStep((n+1)%3),4600);
+}
+setTimeout(()=>goStep(0),800);
+
+// morph
+let morphDone=false;
+function runMorph(){
+  if(morphDone)return;morphDone=true;
+  ['mb0','mb1','mb2'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('show');},300+i*600));
+  setTimeout(()=>{
+    const sn=document.getElementById('mc-sn');const bv=document.getElementById('mc-bv');const bf=document.getElementById('mc-bf');
+    let st=null;
+    function f(ts){if(!st)st=ts;const p=Math.min((ts-st)/1800,1),e=1-Math.pow(1-p,3);const v=Math.round(34+(94-34)*e);if(sn)sn.textContent=v+'%';if(bv)bv.textContent=v+'%';if(bf)bf.style.width=v+'%';if(p<1)requestAnimationFrame(f);}
+    requestAnimationFrame(f);
+  },900);
+}
+const baObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)runMorph();});},{threshold:.2});
+const baEl=document.getElementById('ba-s');if(baEl)baObs.observe(baEl);
+</script>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo">ResumeAI</a>
+        <p>AI-powered resume tailoring. Built for people who want more interviews.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="affiliate.html">Refer &amp; Earn</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy policy</a>
+        <a href="#" onclick="showToast('Terms of service — coming soon');return false">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 ResumeAI. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy</a>
+        <a href="#" onclick="showToast('Terms — coming soon');return false">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+(()=>{
+  // scroll progress + nav raise
+  window.addEventListener('scroll',()=>{
+    const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+    const spb=document.getElementById('spb');if(spb&&h>0)spb.style.width=(s/h*100)+'%';
+    const nav=document.getElementById('main-nav');if(nav)nav.classList.toggle('raised',s>8);
+  },{passive:true});
+  // active nav link
+  const page=location.pathname.split('/').pop().replace('.html','');
+  document.querySelectorAll('[data-page]').forEach(a=>{
+    if(a.dataset.page===page)a.classList.add('active');
+  });
+  // reveal on scroll
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.07});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+})();
+// toast
+let _tT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

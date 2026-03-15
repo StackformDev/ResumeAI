@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>Dashboard — ResumeAI</title>
+  <style>
+
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+
+--sidebar-w: 224px;
+
+/* ─── APP SHELL ─── */
+.app{display:flex;flex:1;min-height:0;overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:224px;flex-shrink:0;
+  background:var(--k);
+  display:flex;flex-direction:column;
+  height:100vh;position:fixed;top:0;left:0;
+  overflow-y:auto;
+}
+.sb-logo-row{
+  display:flex;align-items:center;gap:.6rem;
+  padding:1.2rem 1.4rem;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;
+}
+.sb-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.08rem;color:#fff;text-decoration:none;transition:opacity .15s}
+.sb-logo:hover{opacity:.7}
+.sb-beta{font-size:.55rem;font-weight:700;background:var(--b);color:#fff;padding:.1rem .38rem;border-radius:4px;letter-spacing:.05em;text-transform:uppercase}
+.sb-nav{flex:1;padding:.85rem 0}
+.sb-section{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.22);padding:.55rem 1.4rem .28rem;margin-top:.35rem}
+.sb-item{
+  display:flex;align-items:center;gap:.6rem;padding:.58rem 1.4rem;
+  font-size:.84rem;color:rgba(255,255,255,.46);
+  cursor:pointer;border:none;background:transparent;
+  width:100%;text-align:left;font-family:'Geist',sans-serif;
+  text-decoration:none;transition:all .18s;border-radius:0;
+}
+.sb-item:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.05)}
+.sb-item.active{color:#fff;background:rgba(255,255,255,.09)}
+.sb-item svg{flex-shrink:0;opacity:.7}
+.sb-item.active svg{opacity:1}
+.sb-divider{height:1px;background:rgba(255,255,255,.07);margin:.5rem 1.4rem}
+.sb-bottom{padding:1.1rem 1.4rem;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.plan-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.9rem 1rem;margin-bottom:.85rem}
+.plan-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.35);margin-bottom:.22rem}
+.plan-name{font-size:.88rem;font-weight:600;color:#fff;margin-bottom:.45rem}
+.plan-bar-track{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-bottom:.28rem;overflow:hidden}
+.plan-bar-fill{height:100%;border-radius:2px;background:var(--b);width:33%}
+.plan-meta{font-size:.62rem;color:rgba(255,255,255,.3)}
+.upgrade-btn{display:block;width:100%;text-align:center;background:var(--b);color:#fff;border:none;border-radius:8px;padding:.55rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Geist',sans-serif;text-decoration:none;transition:opacity .15s;margin-bottom:.8rem}
+.upgrade-btn:hover{opacity:.82}
+.user-row{display:flex;align-items:center;gap:.6rem}
+.user-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--b),#818cf8);font-size:.64rem;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-name{font-size:.8rem;color:rgba(255,255,255,.65);font-weight:500;line-height:1.2}
+.user-email{font-size:.62rem;color:rgba(255,255,255,.28)}
+
+/* ─── MAIN ─── */
+.main{margin-left:224px;flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{
+  height:60px;background:var(--w);border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;padding:0 2.25rem;gap:1rem;flex-shrink:0;
+}
+.topbar-title{font-size:.95rem;font-weight:600;color:var(--k)}
+.topbar-right{display:flex;align-items:center;gap:.65rem;margin-left:auto}
+.tb-btn{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:var(--k);color:#fff;border:none;border-radius:8px;
+  padding:.46rem .95rem;font-size:.82rem;font-weight:500;cursor:pointer;
+  font-family:'Geist',sans-serif;transition:opacity .15s,transform .15s;
+}
+.tb-btn:hover{opacity:.82;transform:translateY(-1px)}
+.content-area{flex:1;overflow-y:auto;padding:2.25rem}
+
+/* ─── VIEWS ─── */
+.view{display:none}.view.on{display:block}
+
+/* ─── OVERVIEW ─── */
+.welcome-head{margin-bottom:2.25rem}
+.welcome-head h1{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:800;letter-spacing:-.035em;margin-bottom:.22rem}
+.welcome-head p{font-size:.88rem;color:var(--mid)}
+/* quick stats */
+.qs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.qs-card{background:var(--w);border:1px solid var(--rule);border-radius:11px;padding:1.2rem 1.35rem;transition:box-shadow .25s,transform .25s;cursor:default}
+.qs-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06);transform:translateY(-2px)}
+.qs-label{font-size:.66rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem}
+.qs-value{font-family:'Fraunces',serif;font-size:2rem;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--k)}
+.qs-sub{font-size:.67rem;color:var(--mid);margin-top:.2rem}
+/* action banner */
+.action-banner{
+  background:var(--b);border-radius:13px;padding:2rem 2.25rem;
+  display:flex;align-items:center;gap:1.5rem;
+  margin-bottom:1.75rem;position:relative;overflow:hidden;
+}
+.action-banner::after{content:'';position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.ab-text h2{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:800;letter-spacing:-.03em;color:#fff;margin-bottom:.35rem}
+.ab-text p{font-size:.84rem;color:rgba(255,255,255,.55);line-height:1.6;max-width:400px}
+.ab-btn{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:#fff;color:var(--b);border:none;border-radius:8px;
+  padding:.65rem 1.25rem;font-size:.84rem;font-weight:600;
+  cursor:pointer;font-family:'Geist',sans-serif;
+  white-space:nowrap;flex-shrink:0;margin-left:auto;
+  transition:opacity .15s;
+}
+.ab-btn:hover{opacity:.9}
+/* empty state */
+.empty-state{
+  background:var(--w);border:1px solid var(--rule);border-radius:13px;
+  padding:4rem 2rem;text-align:center;
+}
+.empty-icon{width:52px;height:52px;border-radius:14px;background:var(--bg);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;margin:0 auto 1.1rem;color:var(--dim)}
+.empty-h{font-size:.95rem;font-weight:600;color:var(--k);margin-bottom:.35rem}
+.empty-p{font-size:.84rem;color:var(--mid);margin-bottom:1.5rem;max-width:320px;margin-left:auto;margin-right:auto;line-height:1.6}
+.empty-cta{display:inline-flex;align-items:center;gap:.35rem;background:var(--k);color:#fff;border:none;border-radius:8px;padding:.62rem 1.2rem;font-size:.84rem;font-weight:500;cursor:pointer;font-family:'Geist',sans-serif;transition:opacity .15s}
+.empty-cta:hover{opacity:.82}
+
+/* ─── BUILDER ─── */
+.builder-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;height:calc(100vh - 130px)}
+.builder-panel{background:var(--w);border:1px solid var(--rule);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.panel-header{
+  padding:.9rem 1.35rem;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.panel-title{font-size:.84rem;font-weight:600;color:var(--k)}
+.panel-tag{font-size:.62rem;font-weight:600;padding:.14rem .46rem;border-radius:4px}
+.tag-blue{background:var(--bl);color:var(--b);border:1px solid var(--bb)}
+.tag-green{background:var(--gl);color:#1a9c5b;border:1px solid rgba(26,156,91,.18);opacity:0;transition:opacity .4s}
+.tag-green.show{opacity:1}
+.panel-body{flex:1;padding:1.35rem;overflow-y:auto}
+.input-label{font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:.4rem;display:block}
+.jd-textarea{
+  width:100%;height:140px;background:var(--bg);border:1px solid var(--rule);
+  border-radius:9px;padding:.8rem;font-size:.84rem;color:var(--k);
+  font-family:'Geist',sans-serif;resize:none;outline:none;line-height:1.65;
+  transition:border-color .2s,box-shadow .2s;
+}
+.jd-textarea:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(24,71,212,.08)}
+.jd-textarea::placeholder{color:var(--dim)}
+.file-row{
+  background:var(--bg);border:1px solid var(--rule);border-radius:9px;
+  padding:.75rem .9rem;font-size:.82rem;color:var(--mid);
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:border-color .2s;margin-top:.85rem;
+}
+.file-row:hover{border-color:var(--mid)}
+.file-change{font-size:.76rem;color:var(--b);font-weight:500}
+.run-btn{
+  width:100%;background:var(--k);color:#fff;border:none;border-radius:9px;
+  padding:.72rem;font-family:'Geist',sans-serif;font-size:.875rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;display:flex;align-items:center;
+  justify-content:center;gap:.45rem;margin-top:1rem;
+}
+.run-btn:hover{opacity:.82}
+.run-btn:disabled{opacity:.45;cursor:default}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* pipeline */
+.pipeline{margin-top:1.1rem;display:flex;flex-direction:column;gap:.36rem}
+.pip{display:flex;align-items:center;gap:.55rem;font-size:.8rem;color:var(--dim);transition:color .3s}
+.pip-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--rule);flex-shrink:0;transition:all .35s}
+.pip.done{color:#1a9c5b}.pip.done .pip-dot{background:#1a9c5b;border-color:#1a9c5b}
+.pip.running{color:var(--b);font-weight:500}.pip.running .pip-dot{background:var(--b);border-color:var(--b);animation:pp 1s infinite}
+@keyframes pp{0%,100%{box-shadow:0 0 0 0 rgba(24,71,212,.3)}50%{box-shadow:0 0 0 5px rgba(24,71,212,0))}}
+
+/* resume preview */
+.rp-name{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.07rem}
+.rp-role{font-size:.65rem;color:var(--dim);margin-bottom:.8rem}
+.rp-rule{height:1px;background:var(--rule);margin-bottom:.7rem}
+.rp-sec{font-size:.52rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.34rem;margin-top:.6rem}
+.tl{height:5px;border-radius:3px;background:rgba(0,0,0,.06);margin-bottom:.22rem;overflow:hidden}
+.tlf{height:100%;width:0;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.tl-b{background:linear-gradient(90deg,var(--b),rgba(24,71,212,.4))}.tl-i{background:linear-gradient(90deg,var(--k),rgba(13,12,10,.3))}.tl-d{background:rgba(0,0,0,.14)}
+.kw-row{display:flex;flex-wrap:wrap;gap:.22rem;margin-top:.4rem}
+.kw-chip{font-size:.58rem;font-weight:500;padding:.13rem .42rem;border-radius:4px;opacity:0;transform:scale(.85);transition:opacity .3s,transform .3s}
+.kw-chip.show{opacity:1;transform:none}
+.kc-b{background:var(--bl);color:var(--b);border:1px solid var(--bb)}.kc-g{background:var(--gl);color:#1a9c5b;border:1px solid rgba(26,156,91,.18)}
+.ats-badge{display:inline-flex;align-items:center;gap:.3rem;background:var(--gl);color:#1a9c5b;font-size:.6rem;font-weight:700;padding:.18rem .52rem;border-radius:5px;border:1px solid rgba(26,156,91,.18);margin-top:.75rem;opacity:0;transition:opacity .4s}
+.ats-badge.show{opacity:1}
+/* score bars */
+.score-section{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--rule);opacity:0;transition:opacity .4s}
+.score-section.show{opacity:1}
+.sbar{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.sbar-label{font-size:.67rem;color:var(--mid);width:65px;flex-shrink:0}
+.sbar-track{flex:1;height:4px;background:rgba(0,0,0,.06);border-radius:2px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:2px;width:0;transition:width 1.4s ease}
+.sf-b{background:var(--b)}.sf-g{background:#1a9c5b}
+.sbar-pct{font-size:.67rem;font-weight:600;color:var(--mid);width:26px;text-align:right}
+/* export */
+.export-row{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--rule);opacity:0;transition:opacity .4s}
+.export-row.show{opacity:1}
+.exp-btn{
+  display:inline-flex;align-items:center;gap:.3rem;
+  background:var(--bg);border:1px solid var(--rule);border-radius:8px;
+  padding:.4rem .8rem;font-size:.76rem;font-weight:500;color:var(--k);
+  cursor:pointer;font-family:'Geist',sans-serif;transition:all .2s;
+}
+.exp-btn:hover{background:var(--w);border-color:var(--mid);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+
+/* ─── TEMPLATES ─── */
+.templates-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.tpl-card{
+  background:var(--w);border:1px solid var(--rule);border-radius:12px;
+  overflow:hidden;cursor:pointer;transition:all .25s;
+}
+.tpl-card:hover{border-color:var(--b);box-shadow:0 4px 16px rgba(24,71,212,.1);transform:translateY(-3px)}
+.tpl-card.selected{border-color:var(--b);box-shadow:0 0 0 3px rgba(24,71,212,.12)}
+.tpl-preview{
+  height:140px;background:var(--bg);border-bottom:1px solid var(--rule);
+  padding:1rem 1.25rem;position:relative;overflow:hidden;
+}
+/* mini resume preview styles */
+.tpl-name-bar{height:8px;border-radius:2px;background:var(--k);width:60%;margin-bottom:.4rem}
+.tpl-sub-bar{height:4px;border-radius:2px;background:rgba(0,0,0,.15);width:40%;margin-bottom:.7rem}
+.tpl-rule{height:1px;background:var(--rule);margin-bottom:.5rem}
+.tpl-line{height:4px;border-radius:2px;background:rgba(0,0,0,.08);margin-bottom:.22rem}
+.tpl-line.accent{background:var(--b);width:50%}
+/* sidebar template variant */
+.tpl-sidebar-layout{display:grid;grid-template-columns:36% 1fr;gap:.5rem;height:100%}
+.tpl-sb-col{background:var(--k);border-radius:4px;padding:.5rem}
+.tpl-sb-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-bottom:.2rem}
+.tpl-main-col{padding:.2rem 0}
+/* minimal template */
+.tpl-min-name{height:7px;border-radius:2px;background:rgba(0,0,0,.7);width:55%;margin-bottom:.35rem}
+.tpl-meta-row{display:flex;gap:.25rem;margin-bottom:.6rem}
+.tpl-meta-dot{height:3px;border-radius:2px;background:rgba(0,0,0,.12);flex:1}
+.tpl-info{padding:.85rem 1rem}
+.tpl-title{font-size:.82rem;font-weight:600;margin-bottom:.18rem}
+.tpl-desc{font-size:.72rem;color:var(--mid)}
+.tpl-selected-badge{position:absolute;top:.5rem;right:.5rem;background:var(--b);color:#fff;font-size:.58rem;font-weight:700;padding:.12rem .42rem;border-radius:4px;display:none}
+.tpl-card.selected .tpl-selected-badge{display:block}
+
+/* ─── SETTINGS ─── */
+.settings-layout{display:grid;grid-template-columns:200px 1fr;gap:1.25rem}
+.settings-nav{background:var(--w);border:1px solid var(--rule);border-radius:11px;padding:.5rem;height:fit-content}
+.snav-btn{display:block;padding:.6rem .85rem;border-radius:8px;font-size:.84rem;color:var(--mid);cursor:pointer;transition:all .18s;border:none;background:transparent;width:100%;text-align:left;font-family:'Geist',sans-serif}
+.snav-btn:hover{background:var(--bg);color:var(--k)}
+.snav-btn.on{background:var(--bg);color:var(--k);font-weight:500}
+.settings-panel{background:var(--w);border:1px solid var(--rule);border-radius:11px;padding:1.75rem}
+.sp-title{font-size:.9rem;font-weight:600;margin-bottom:.22rem}
+.sp-desc{font-size:.82rem;color:var(--mid);margin-bottom:1.5rem}
+.sf{margin-bottom:.95rem}
+.sf label{font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:.35rem}
+.sf input{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:.68rem .88rem;font-size:.88rem;color:var(--k);font-family:'Geist',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.sf input:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(24,71,212,.08)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;border-bottom:1px solid var(--rule)}
+.setting-row:last-of-type{border-bottom:none}
+.sr-label{font-size:.875rem;font-weight:500}
+.sr-desc{font-size:.75rem;color:var(--dim);margin-top:.12rem}
+.toggle{width:38px;height:20px;background:var(--rule);border-radius:100px;position:relative;cursor:pointer;border:none;transition:background .25s;flex-shrink:0}
+.toggle.on{background:#1a9c5b}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .25s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on::after{transform:translateX(18px)}
+.save-btn{background:var(--k);color:#fff;border:none;border-radius:9px;padding:.62rem 1.3rem;font-size:.875rem;font-weight:500;cursor:pointer;font-family:'Geist',sans-serif;transition:opacity .15s}
+.save-btn:hover{opacity:.82}
+.danger-zone{margin-top:1.75rem;padding-top:1.4rem;border-top:1px solid rgba(220,38,38,.15)}
+.danger-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#dc2626;margin-bottom:.85rem}
+.danger-item{display:flex;align-items:center;justify-content:space-between;padding:.82rem 0;border-bottom:1px solid rgba(220,38,38,.08)}
+.danger-item:last-child{border-bottom:none}
+.danger-btn{background:transparent;border:1px solid rgba(220,38,38,.3);color:#dc2626;border-radius:7px;padding:.36rem .82rem;font-size:.78rem;cursor:pointer;font-family:'Geist',sans-serif;transition:all .2s}
+.danger-btn:hover{background:rgba(220,38,38,.05)}
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo-row">
+    <a href="index.html" class="sb-logo">ResumeAI</a>
+    <span class="sb-beta">Beta</span>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Main</div>
+    <button class="sb-item active" onclick="showView('overview',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg> Overview
+    </button>
+    <button class="sb-item" onclick="showView('builder',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Resume Builder
+    </button>
+    <button class="sb-item" onclick="showView('templates',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg> Templates
+    </button>
+    <div class="sb-divider"></div>
+    <div class="sb-section">Account</div>
+    <button class="sb-item" onclick="showView('settings',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings
+    </button>
+    <a href="affiliate.html" class="sb-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,12 20,22 4,22 4,12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg> Refer &amp; Earn
+    </a>
+    <div class="sb-divider"></div>
+    <div class="sb-section">Help</div>
+    <a href="how-it-works.html" class="sb-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> How it works
+    </a>
+    <a href="about.html#contact" class="sb-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Support
+    </a>
+    <div class="sb-divider"></div>
+    <a href="index.html" class="sb-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/></svg> Back to site
+    </a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="plan-card">
+      <div class="plan-label">Current plan</div>
+      <div class="plan-name">Free</div>
+      <div class="plan-bar-track"><div class="plan-bar-fill"></div></div>
+      <div class="plan-meta">1 of 3 resumes used this month</div>
+    </div>
+    <a href="pricing.html" class="upgrade-btn">Upgrade to Pro</a>
+    <div class="user-row">
+      <div class="user-av">U</div>
+      <div>
+        <div class="user-name">Your account</div>
+        <div class="user-email">you@email.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Overview</div>
+    <div class="topbar-right">
+      <button class="tb-btn" onclick="showView('builder',document.querySelector('.sb-item:nth-child(3)'))">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> New resume
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- ═══ OVERVIEW ═══ -->
+    <div class="view on" id="view-overview">
+      <div class="welcome-head">
+        <h1>Welcome to ResumeAI</h1>
+        <p>Tailor your resume to any job description in under 15 seconds.</p>
+      </div>
+      <div class="qs-row">
+        <div class="qs-card">
+          <div class="qs-label">Resumes tailored</div>
+          <div class="qs-value">0</div>
+          <div class="qs-sub">Build your first one below</div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-label">Avg. ATS score</div>
+          <div class="qs-value">—</div>
+          <div class="qs-sub">Tailor a resume to see</div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-label">Plan limit</div>
+          <div class="qs-value">3</div>
+          <div class="qs-sub">Resumes per month on Free</div>
+        </div>
+      </div>
+      <div class="action-banner">
+        <div class="ab-text">
+          <h2>Tailor your first resume.</h2>
+          <p>Paste a job description and watch the AI rewrite your resume to match — keywords, tone, structure — in seconds.</p>
+        </div>
+        <button class="ab-btn" onclick="showView('builder',document.querySelectorAll('.sb-item')[1])">
+          Get started <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+        </button>
+      </div>
+      <div class="empty-state">
+        <div class="empty-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+        <div class="empty-h">No resumes yet</div>
+        <div class="empty-p">Your tailored resumes will appear here. Create your first one by clicking the button above.</div>
+        <button class="empty-cta" onclick="showView('builder',document.querySelectorAll('.sb-item')[1])">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Build my first resume
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ BUILDER ═══ -->
+    <div class="view" id="view-builder">
+      <div class="builder-layout">
+        <div class="builder-panel">
+          <div class="panel-header">
+            <div class="panel-title">Job description</div>
+            <span class="panel-tag tag-blue">Step 1</span>
+          </div>
+          <div class="panel-body">
+            <label class="input-label">Paste the job posting</label>
+            <textarea class="jd-textarea" id="jd-input" placeholder="Paste the full job description here.&#10;&#10;Include the role title, responsibilities, required skills and qualifications — the more detail the better. The AI reads everything to tailor your resume."></textarea>
+            <div class="file-row" onclick="showToast('File upload — coming in next release')">
+              <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg> &nbsp; No resume uploaded yet</span>
+              <span class="file-change">Upload resume</span>
+            </div>
+            <button class="run-btn" id="run-btn" onclick="runBuilder()">
+              <span id="run-txt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Tailor my resume</span>
+              <div class="spin" id="run-spin"></div>
+            </button>
+            <div class="pipeline" id="pipeline">
+              <div class="pip" id="pip0"><div class="pip-dot"></div><span>Parse job description</span></div>
+              <div class="pip" id="pip1"><div class="pip-dot"></div><span>Extract keywords &amp; requirements</span></div>
+              <div class="pip" id="pip2"><div class="pip-dot"></div><span>Rewrite bullet points</span></div>
+              <div class="pip" id="pip3"><div class="pip-dot"></div><span>Score ATS match</span></div>
+              <div class="pip" id="pip4"><div class="pip-dot"></div><span>Prepare export</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="builder-panel">
+          <div class="panel-header">
+            <div class="panel-title">Resume preview</div>
+            <span class="panel-tag tag-green" id="ats-tag">94% ATS Match</span>
+          </div>
+          <div class="panel-body">
+            <div class="rp-name">Your Name</div>
+            <div class="rp-role">Your Role · Location</div>
+            <div class="rp-rule"></div>
+            <div class="rp-sec">Summary</div>
+            <div class="tl"><div class="tlf tl-b" id="t0"></div></div>
+            <div class="tl" style="width:82%"><div class="tlf tl-i" id="t1"></div></div>
+            <div class="tl" style="width:58%"><div class="tlf tl-d" id="t2"></div></div>
+            <div class="rp-sec">Experience</div>
+            <div class="tl"><div class="tlf tl-b" id="t3"></div></div>
+            <div class="tl" style="width:87%"><div class="tlf tl-i" id="t4"></div></div>
+            <div class="tl"><div class="tlf tl-d" id="t5"></div></div>
+            <div class="tl" style="width:73%"><div class="tlf tl-i" id="t6"></div></div>
+            <div class="tl"><div class="tlf tl-b" id="t7"></div></div>
+            <div class="rp-sec">Skills</div>
+            <div class="kw-row">
+              <div class="kw-chip kc-b" id="k0">Keyword 1</div>
+              <div class="kw-chip kc-b" id="k1">Keyword 2</div>
+              <div class="kw-chip kc-g" id="k2">Keyword 3</div>
+              <div class="kw-chip kc-b" id="k3">Keyword 4</div>
+              <div class="kw-chip kc-g" id="k4">Keyword 5</div>
+            </div>
+            <div class="ats-badge" id="ats-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> 94% ATS Match — ready to apply</div>
+            <div class="score-section" id="score-section">
+              <div class="sbar"><div class="sbar-label">Keywords</div><div class="sbar-track"><div class="sbar-fill sf-b" id="sb0"></div></div><div class="sbar-pct">94%</div></div>
+              <div class="sbar"><div class="sbar-label">Skills</div><div class="sbar-track"><div class="sbar-fill sf-g" id="sb1"></div></div><div class="sbar-pct">88%</div></div>
+              <div class="sbar"><div class="sbar-label">Format</div><div class="sbar-track"><div class="sbar-fill sf-b" id="sb2"></div></div><div class="sbar-pct">97%</div></div>
+            </div>
+            <div class="export-row" id="export-row">
+              <button class="exp-btn" onclick="showToast('PDF downloaded','ok')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PDF</button>
+              <button class="exp-btn" onclick="showToast('Word file downloaded','ok')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Word</button>
+              <button class="exp-btn" onclick="showToast('Link copied','ok')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Share link</button>
+              <button class="exp-btn" onclick="showToast('Saved to your resumes','ok')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg> Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TEMPLATES ═══ -->
+    <div class="view" id="view-templates">
+      <div style="margin-bottom:1.75rem">
+        <div style="font-family:'Fraunces',serif;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.3rem">Choose a template</div>
+        <div style="font-size:.875rem;color:var(--mid)">Select the style for your tailored resume. You can change this any time.</div>
+      </div>
+      <div class="templates-grid">
+        <div class="tpl-card selected" onclick="selectTemplate(this,'Classic')">
+          <div class="tpl-preview">
+            <div class="tpl-selected-badge">Selected</div>
+            <div class="tpl-name-bar"></div>
+            <div class="tpl-sub-bar"></div>
+            <div class="tpl-rule"></div>
+            <div class="tpl-line" style="width:35%;height:3px;margin-bottom:.3rem;background:rgba(0,0,0,.35)"></div>
+            <div class="tpl-line"></div>
+            <div class="tpl-line" style="width:85%"></div>
+            <div class="tpl-line" style="width:70%"></div>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">Classic</div>
+            <div class="tpl-desc">Clean single-column. Works with every ATS.</div>
+          </div>
+        </div>
+        <div class="tpl-card" onclick="selectTemplate(this,'Sidebar')">
+          <div class="tpl-preview">
+            <div class="tpl-selected-badge">Selected</div>
+            <div class="tpl-sidebar-layout">
+              <div class="tpl-sb-col">
+                <div class="tpl-sb-bar"></div>
+                <div class="tpl-sb-bar" style="width:70%"></div>
+                <div style="margin-top:.4rem">
+                  <div class="tpl-sb-bar" style="width:60%"></div>
+                  <div class="tpl-sb-bar" style="width:80%"></div>
+                  <div class="tpl-sb-bar" style="width:50%"></div>
+                </div>
+              </div>
+              <div class="tpl-main-col">
+                <div class="tpl-line" style="width:90%;height:4px;background:rgba(0,0,0,.5)"></div>
+                <div class="tpl-rule" style="margin:.3rem 0"></div>
+                <div class="tpl-line"></div>
+                <div class="tpl-line" style="width:85%"></div>
+                <div class="tpl-line" style="width:72%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">Sidebar</div>
+            <div class="tpl-desc">Two-column with dark sidebar. Professional.</div>
+          </div>
+        </div>
+        <div class="tpl-card" onclick="selectTemplate(this,'Minimal')">
+          <div class="tpl-preview">
+            <div class="tpl-selected-badge">Selected</div>
+            <div style="text-align:center;padding:.5rem 0 .6rem">
+              <div style="height:7px;border-radius:2px;background:rgba(0,0,0,.65);width:50%;margin:0 auto .3rem"></div>
+              <div style="height:3px;border-radius:2px;background:rgba(0,0,0,.15);width:38%;margin:0 auto"></div>
+            </div>
+            <div class="tpl-rule"></div>
+            <div class="tpl-line" style="width:30%;height:3px;margin-bottom:.28rem;background:rgba(0,0,0,.3)"></div>
+            <div class="tpl-line" style="width:90%"></div>
+            <div class="tpl-line" style="width:78%"></div>
+            <div class="tpl-line" style="width:60%"></div>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-title">Minimal</div>
+            <div class="tpl-desc">Centered header, clean lines. Modern.</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:1.5rem;padding:1.25rem;background:var(--bl);border:1px solid var(--bb);border-radius:10px;font-size:.84rem;color:var(--b)">
+        Your selected template is applied automatically when you build a resume in the <strong>Resume Builder</strong>.
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="view" id="view-settings">
+      <div class="settings-layout">
+        <div class="settings-nav">
+          <button class="snav-btn on" onclick="setSettingTab('profile',this)">Profile</button>
+          <button class="snav-btn" onclick="setSettingTab('plan',this)">Plan &amp; billing</button>
+          <button class="snav-btn" onclick="setSettingTab('notifs',this)">Notifications</button>
+          <button class="snav-btn" onclick="setSettingTab('account',this)">Account</button>
+        </div>
+        <div>
+          <div class="settings-panel" id="sp-profile">
+            <div class="sp-title">Profile</div>
+            <div class="sp-desc">Your details are used to pre-fill your resumes.</div>
+            <div class="sf"><label>Full name</label><input type="text" placeholder="Your full name"/></div>
+            <div class="sf"><label>Email address</label><input type="email" placeholder="you@email.com"/></div>
+            <div class="sf"><label>Location</label><input type="text" placeholder="City, Country"/></div>
+            <div class="sf"><label>LinkedIn URL</label><input type="text" placeholder="linkedin.com/in/yourname"/></div>
+            <div class="sf"><label>Current or most recent job title</label><input type="text" placeholder="e.g. Product Manager"/></div>
+            <button class="save-btn" onclick="showToast('Profile saved','ok')">Save changes</button>
+          </div>
+          <div class="settings-panel" id="sp-plan" style="display:none">
+            <div class="sp-title">Plan &amp; billing</div>
+            <div class="sp-desc">You're on the Free plan.</div>
+            <div style="background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:1.25rem;margin-bottom:1.5rem">
+              <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin-bottom:.35rem">Current plan</div>
+              <div style="font-size:1.15rem;font-weight:700;margin-bottom:.3rem">Free</div>
+              <div style="font-size:.82rem;color:var(--mid)">3 tailored resumes per month · ATS checker · PDF export</div>
+            </div>
+            <a href="pricing.html" class="save-btn" style="text-decoration:none;display:inline-block;text-align:center">View upgrade options</a>
+          </div>
+          <div class="settings-panel" id="sp-notifs" style="display:none">
+            <div class="sp-title">Notifications</div>
+            <div class="sp-desc">Choose what we send you.</div>
+            <div class="setting-row"><div><div class="sr-label">Product updates</div><div class="sr-desc">New features and improvements</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div><div class="sr-label">Weekly tips</div><div class="sr-desc">Job search advice and resume guidance</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div><div class="sr-label">Application reminders</div><div class="sr-desc">Follow up prompts for tracked applications</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <button class="save-btn" style="margin-top:1.25rem" onclick="showToast('Preferences saved','ok')">Save preferences</button>
+          </div>
+          <div class="settings-panel" id="sp-account" style="display:none">
+            <div class="sp-title">Account</div>
+            <div class="sp-desc">Manage your account and data.</div>
+            <div class="sf"><label>Change password</label><input type="password" placeholder="New password"/></div>
+            <button class="save-btn" onclick="showToast('Password updated','ok')">Update password</button>
+            <div class="danger-zone">
+              <div class="danger-label">Danger zone</div>
+              <div class="danger-item"><div><div class="sr-label">Export all data</div><div class="sr-desc">Download a copy of your resumes and data</div></div><button class="danger-btn" onclick="showToast('Export requested — confirmation email sent')">Export</button></div>
+              <div class="danger-item"><div><div class="sr-label">Delete account</div><div class="sr-desc">Permanently delete your account and all data</div></div><button class="danger-btn" onclick="if(confirm('This cannot be undone. Are you sure?'))showToast('Account deletion requested — confirmation email sent')">Delete</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let _tT;
+function showToast(msg,type){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.className='toast'+(type?' '+type:'');void t.offsetWidth;t.classList.add('show');clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);}
+
+// view switcher
+function showView(name,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-'+name)?.classList.add('on');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const titles={overview:'Overview',builder:'Resume Builder',templates:'Templates',settings:'Settings'};
+  const tb=document.getElementById('topbar-title');if(tb)tb.textContent=titles[name]||name;
+}
+
+// builder
+let built=false;
+function runBuilder(){
+  const jd=document.getElementById('jd-input')?.value.trim();
+  if(!jd){showToast('Paste a job description first');return;}
+  const btn=document.getElementById('run-btn');
+  const txt=document.getElementById('run-txt');
+  const sp=document.getElementById('run-spin');
+  if(btn)btn.disabled=true;if(sp)sp.style.display='block';
+  if(txt)txt.innerHTML='Tailoring…';
+  const pips=['pip0','pip1','pip2','pip3','pip4'];
+  pips.forEach((id,i)=>{
+    setTimeout(()=>{
+      if(i>0){const pr=document.getElementById(pips[i-1]);if(pr){pr.classList.remove('running');pr.classList.add('done');}}
+      const el=document.getElementById(id);if(el){el.classList.remove('done');el.classList.add('running');}
+    },i*720);
+  });
+  setTimeout(()=>{const last=document.getElementById(pips[4]);if(last){last.classList.remove('running');last.classList.add('done');}},5*720);
+  [['t0',580],['t1',760],['t2',900],['t3',1140],['t4',1290],['t5',1430],['t6',1570],['t7',1710]]
+    .forEach(([id,d])=>setTimeout(()=>{const e=document.getElementById(id);if(e)e.style.width='100%';},d));
+  [0,1,2,3,4].forEach(i=>setTimeout(()=>{const c=document.getElementById('k'+i);if(c)c.classList.add('show');},2300+i*110));
+  setTimeout(()=>{
+    document.getElementById('ats-badge')?.classList.add('show');
+    document.getElementById('ats-tag')?.classList.add('show');
+    document.getElementById('score-section')?.classList.add('show');
+    document.getElementById('export-row')?.classList.add('show');
+    [['sb0','94%'],['sb1','88%'],['sb2','97%']].forEach(([id,w],i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.style.width=w;},i*180));
+    if(btn)btn.disabled=false;if(sp)sp.style.display='none';
+    if(txt)txt.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Tailor another`;
+    showToast('Resume tailored — 94% ATS match','ok');
+    built=true;
+  },3900);
+}
+
+// templates
+function selectTemplate(card,name){
+  document.querySelectorAll('.tpl-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  showToast(name+' template selected');
+}
+
+// settings tabs
+function setSettingTab(name,btn){
+  ['profile','plan','notifs','account'].forEach(k=>{const el=document.getElementById('sp-'+k);if(el)el.style.display=k===name?'block':'none';});
+  document.querySelectorAll('.snav-btn').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+}
+</script>
+</body>
+</html>

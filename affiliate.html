@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>Refer & Earn — ResumeAI</title>
+  <style>
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+
+.aff-hero{padding:9rem 2.5rem 5rem;background:var(--w);border-bottom:1px solid var(--rule);text-align:center}
+.aff-eye{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.aff-h{font-family:'Fraunces',serif;font-size:clamp(2.4rem,5vw,3.8rem);font-weight:800;letter-spacing:-.04em;line-height:1.06;margin-bottom:1rem}
+.aff-h em{font-style:italic;font-weight:400;color:#1a9c5b}
+.aff-sub{font-size:1rem;color:var(--mid);max-width:520px;margin:0 auto 2.75rem;line-height:1.74}
+.reward-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+.reward{display:flex;flex-direction:column;align-items:center;gap:.3rem;background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:1.2rem 1.6rem;min-width:150px;transition:all .25s;cursor:default}
+.reward:hover{background:var(--w);box-shadow:0 8px 24px rgba(0,0,0,.07);transform:translateY(-3px)}
+.reward-val{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:800;letter-spacing:-.04em;color:var(--k);line-height:1}
+.reward-lbl{font-size:.74rem;color:var(--mid);text-align:center;line-height:1.4}
+.ref-box{background:var(--bg);border:1px solid var(--rule);border-radius:15px;padding:2rem;max-width:520px;margin:0 auto;text-align:left}
+.ref-lbl{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.48rem}
+.ref-row{display:flex;gap:.5rem}
+.ref-input{flex:1;background:var(--w);border:1px solid var(--rule);border-radius:9px;padding:.68rem .88rem;font-size:.84rem;color:var(--mid);font-family:'Geist',monospace;outline:none;transition:border-color .2s}
+.ref-input:focus{border-color:var(--b)}
+.copy-btn{display:flex;align-items:center;gap:.35rem;background:var(--k);color:#fff;border:none;border-radius:9px;padding:.68rem 1.15rem;font-size:.84rem;font-weight:500;cursor:pointer;font-family:'Geist',sans-serif;transition:opacity .15s,transform .15s;white-space:nowrap}
+.copy-btn:hover{opacity:.82;transform:translateY(-1px)}
+.share-row{display:flex;gap:.48rem;margin-top:.82rem;flex-wrap:wrap}
+.share-btn{flex:1;min-width:80px;display:flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid var(--rule);border-radius:9px;padding:.58rem;font-size:.8rem;font-weight:500;color:var(--k);cursor:pointer;background:var(--w);font-family:'Geist',sans-serif;transition:all .2s}
+.share-btn:hover{border-color:var(--mid);box-shadow:0 3px 10px rgba(0,0,0,.05);transform:translateY(-1px)}
+.how-steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;position:relative}
+.how-steps-row::before{content:'';position:absolute;top:26px;left:calc(16.5%);right:calc(16.5%);height:1px;background:linear-gradient(90deg,var(--b),#1a9c5b);z-index:0}
+.hw-step{text-align:center;position:relative;z-index:1}
+.hw-step-n{width:52px;height:52px;border-radius:50%;background:var(--w);border:2px solid var(--rule);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.25rem;font-weight:800;color:var(--k);margin:0 auto 1.1rem;transition:all .32s;cursor:default}
+.hw-step:hover .hw-step-n{background:var(--b);color:#fff;border-color:var(--b);box-shadow:0 0 0 5px rgba(24,71,212,.1)}
+.hw-step h3{font-family:'Fraunces',serif;font-size:.98rem;font-weight:700;margin-bottom:.38rem}
+.hw-step p{font-size:.875rem;color:var(--mid);line-height:1.65;max-width:200px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--rule)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1.05rem 0;cursor:pointer;font-size:.9rem;font-weight:500;transition:color .2s;user-select:none}
+.faq-q:hover{color:var(--b)}
+.faq-ico{color:var(--dim);transition:transform .28s,color .28s;flex-shrink:0;font-size:1.1rem;line-height:1}
+.faq-item.open .faq-ico{transform:rotate(45deg);color:var(--b)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .32s ease,padding .32s}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:1rem}
+.faq-a p{font-size:.875rem;color:var(--mid);line-height:1.7}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}
+</style>
+</head>
+<body>
+<div id="spb"></div>
+<nav id="main-nav">
+  <a href="index.html" class="logo">ResumeAI</a>
+  <ul class="nl">
+    <li><a href="how-it-works.html" data-page="how-it-works">How it works</a></li>
+    <li><a href="pricing.html" data-page="pricing">Pricing</a></li>
+    <li><a href="about.html" data-page="about">About</a></li>
+    <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+    <li><a href="login.html" class="btn-nav">Get started</a></li>
+  </ul>
+</nav>
+<div class="toast" id="toast"></div>
+<div style="padding-top:60px"></div>
+
+<div class="aff-hero rv">
+  <div class="aff-eye">Refer &amp; Earn</div>
+  <div class="aff-h">Share ResumeAI.<br><em>Earn free resumes.</em></div>
+  <div class="aff-sub">Refer a friend and you both get free Pro resumes. No cap on referrals — the more people you help, the more you earn.</div>
+  <div class="reward-row">
+    <div class="reward"><div class="reward-val">3</div><div class="reward-lbl">Free resumes<br>for you</div></div>
+    <div class="reward"><div class="reward-val">3</div><div class="reward-lbl">Free resumes<br>for your friend</div></div>
+    <div class="reward"><div class="reward-val">∞</div><div class="reward-lbl">No cap on<br>referrals</div></div>
+  </div>
+  <div class="ref-box">
+    <div class="ref-lbl">Your referral link</div>
+    <div class="ref-row">
+      <input class="ref-input" id="ref-inp" type="text" value="https://resumeai.co/ref/YOURCODE" readonly onclick="this.select()"/>
+      <button class="copy-btn" onclick="copyRef()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> <span id="copy-txt">Copy link</span></button>
+    </div>
+    <div class="share-row">
+      <button class="share-btn" onclick="shareVia('Twitter')"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</button>
+      <button class="share-btn" onclick="shareVia('LinkedIn')"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> LinkedIn</button>
+      <button class="share-btn" onclick="shareVia('WhatsApp')"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg> WhatsApp</button>
+      <button class="share-btn" onclick="shareVia('Email')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Email</button>
+    </div>
+  </div>
+</div>
+
+<section style="padding:6rem 2.5rem;background:var(--bg);border-top:1px solid var(--rule)">
+  <div style="max-width:1060px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:3rem" class="rv">
+      <div class="aff-eye">How it works</div>
+      <div style="font-family:'Fraunces',serif;font-size:clamp(1.8rem,2.5vw,2.3rem);font-weight:800;letter-spacing:-.03em">Three steps to earn.</div>
+    </div>
+    <div class="how-steps-row rv d1">
+      <div class="hw-step"><div class="hw-step-n">1</div><h3>Share your link</h3><p>Copy your unique referral link and share it with friends who are job searching.</p></div>
+      <div class="hw-step"><div class="hw-step-n">2</div><h3>They sign up</h3><p>Your friend signs up using your link and creates their account.</p></div>
+      <div class="hw-step"><div class="hw-step-n">3</div><h3>You both get resumes</h3><p>You each get 3 free tailored resumes added to your account.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:4rem 2.5rem 6rem;background:var(--w);border-top:1px solid var(--rule)">
+  <div style="max-width:640px;margin:0 auto" class="rv">
+    <div style="text-align:center;margin-bottom:2.25rem;font-family:'Fraunces',serif;font-size:clamp(1.6rem,2.2vw,2rem);font-weight:800;letter-spacing:-.03em">Questions about referrals.</div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)"><span>When do I get my free resumes?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>As soon as your referred friend creates an account using your link, the free resumes are added to both accounts automatically. No waiting period.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)"><span>Is there a limit on how many people I can refer?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>No limit. Refer as many people as you like — you earn 3 free resumes for each person who signs up with your link.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)"><span>Do the free resumes expire?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>No. Earned referral resumes roll over each month and never expire. They stack on top of your regular monthly allowance.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)"><span>Can I refer myself?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>No — self-referrals and duplicate accounts are detected automatically. Referrals must be genuine new users.</p></div></div>
+  </div>
+</section>
+
+<script>
+function copyRef(){
+  const inp=document.getElementById('ref-inp');
+  const txt=document.getElementById('copy-txt');
+  inp.select();
+  try{navigator.clipboard.writeText(inp.value);}catch(e){document.execCommand('copy');}
+  txt.textContent='Copied!';
+  showToast('Referral link copied','ok');
+  setTimeout(()=>txt.textContent='Copy link',2200);
+}
+function shareVia(p){
+  const url=encodeURIComponent('https://resumeai.co/ref/YOURCODE');
+  const msg=encodeURIComponent('I\'ve been using ResumeAI to tailor my resume for each job — it rewrites your bullets to match the job description. Try it:');
+  const links={Twitter:`https://twitter.com/intent/tweet?text=${msg}&url=${url}`,LinkedIn:`https://www.linkedin.com/sharing/share-offsite/?url=${url}`,WhatsApp:`https://wa.me/?text=${msg}%20${url}`,Email:`mailto:?subject=You should try ResumeAI&body=${msg}%20https://resumeai.co/ref/YOURCODE`};
+  if(links[p])window.open(links[p],'_blank','width=600,height=500');
+  showToast('Opening '+p+'…');
+}
+function faq(q){const item=q.parentElement;const was=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));if(!was)item.classList.add('open');}
+</script>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo">ResumeAI</a>
+        <p>AI-powered resume tailoring. Built for people who want more interviews.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="affiliate.html">Refer &amp; Earn</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy policy</a>
+        <a href="#" onclick="showToast('Terms of service — coming soon');return false">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 ResumeAI. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy</a>
+        <a href="#" onclick="showToast('Terms — coming soon');return false">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+(()=>{
+  // scroll progress + nav raise
+  window.addEventListener('scroll',()=>{
+    const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+    const spb=document.getElementById('spb');if(spb&&h>0)spb.style.width=(s/h*100)+'%';
+    const nav=document.getElementById('main-nav');if(nav)nav.classList.toggle('raised',s>8);
+  },{passive:true});
+  // active nav link
+  const page=location.pathname.split('/').pop().replace('.html','');
+  document.querySelectorAll('[data-page]').forEach(a=>{
+    if(a.dataset.page===page)a.classList.add('active');
+  });
+  // reveal on scroll
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.07});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+})();
+// toast
+let _tT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>How it works — ResumeAI</title>
+  <style>
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+
+.page-hero{padding:8rem 2.5rem 5rem;background:var(--w);border-bottom:1px solid var(--rule)}
+.ph-inner{max-width:720px;margin:0 auto;text-align:center}
+.page-sec{padding:6rem 2.5rem;border-top:1px solid var(--rule)}
+.page-sec.alt{background:var(--w)}
+.sec-2col{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.25rem}
+.faq-item{border-bottom:1px solid var(--rule)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1.05rem 0;cursor:pointer;font-size:.9rem;font-weight:500;transition:color .2s;user-select:none}
+.faq-q:hover{color:var(--b)}
+.faq-ico{color:var(--dim);transition:transform .28s,color .28s;flex-shrink:0;font-size:1.1rem;line-height:1}
+.faq-item.open .faq-ico{transform:rotate(45deg);color:var(--b)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .32s ease,padding .32s}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:1rem}
+.faq-a p{font-size:.875rem;color:var(--mid);line-height:1.7}
+
+.step-block{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;padding:5rem 0;border-bottom:1px solid var(--rule)}
+.step-block:first-child{padding-top:0}
+.step-block:last-child{border-bottom:none}
+.step-block.rev{direction:rtl}.step-block.rev>*{direction:ltr}
+.step-n{width:42px;height:42px;border-radius:50%;background:var(--k);color:#fff;font-size:.82rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1.1rem}
+.step-h{font-family:'Fraunces',serif;font-size:clamp(1.7rem,2.8vw,2.3rem);font-weight:800;letter-spacing:-.035em;line-height:1.1;margin-bottom:.8rem}
+.step-h em{font-style:italic;font-weight:400;color:var(--b)}
+.step-p{font-size:.97rem;color:var(--mid);line-height:1.76;margin-bottom:1.2rem}
+.step-details{display:flex;flex-direction:column;gap:.52rem}
+.sd{display:flex;align-items:flex-start;gap:.6rem;font-size:.875rem;color:var(--mid)}
+.sd svg{flex-shrink:0;margin-top:.12rem;color:var(--b)}
+.vis{border-radius:14px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 4px 8px rgba(0,0,0,.04),0 14px 44px rgba(0,0,0,.07)}
+.vis-bar{display:flex;align-items:center;gap:.38rem;padding:.64rem 1.05rem;background:rgba(0,0,0,.02);border-bottom:1px solid var(--rule)}
+.vd{width:9px;height:9px;border-radius:50%}
+.vdr{background:#ff5f57}.vdy{background:#febc2e}.vdg{background:#28c840}
+/* upload visual */
+.vis1{background:var(--w)}
+.v1-body{padding:1.65rem}
+.upload-big{border:1.5px dashed var(--rule);border-radius:12px;padding:2.5rem 1.75rem;text-align:center;background:var(--bg);cursor:pointer;transition:all .25s}
+.upload-big:hover{border-color:var(--b);background:var(--bl)}
+.ub-ico{color:var(--dim);display:flex;justify-content:center;margin-bottom:.6rem}
+.ub-main{font-size:.88rem;font-weight:500;color:var(--b);margin-bottom:.25rem}
+.ub-hint{font-size:.74rem;color:var(--dim)}
+.ub-fmts{display:flex;justify-content:center;gap:.4rem;margin-top:.95rem}
+.ub-fmt{font-size:.6rem;font-weight:600;padding:.12rem .42rem;border-radius:4px;background:rgba(24,71,212,.08);color:var(--b);border:1px solid var(--bb)}
+/* terminal visual */
+.vis2{background:#0e0e0c}
+.v2-bar{display:flex;align-items:center;gap:.38rem;padding:.64rem 1.05rem;background:#1a1917;border-bottom:1px solid rgba(255,255,255,.06)}
+.v2-title{margin-left:.4rem;font-size:.67rem;color:rgba(255,255,255,.24);flex:1;text-align:center}
+.v2-body{padding:1.4rem 1.5rem;font-family:'Geist',monospace;font-size:.77rem;line-height:1.8}
+.v2l{margin-bottom:.12rem}.v2g{color:#1a9c5b}.v2b{color:#60a5fa}.v2w{color:rgba(255,255,255,.78)}.v2d{color:rgba(255,255,255,.28)}
+.v2-bar-row{display:flex;align-items:center;gap:.72rem;margin:.45rem 0}
+.v2-bar-lbl{font-size:.69rem;color:rgba(255,255,255,.38);width:76px;flex-shrink:0;font-family:'Geist',sans-serif}
+.v2-bar-trk{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.v2-bar-fil{height:100%;border-radius:2px;animation:vfil 2s ease forwards}
+@keyframes vfil{from{width:0}}
+.vfb{background:var(--b);width:94%}.vfg{background:#1a9c5b;width:88%}.vfa{background:#c97d1a;width:97%}
+/* export visual */
+.vis3{background:var(--w)}
+.v3-body{padding:1.65rem}
+.v3-tag{display:inline-flex;align-items:center;gap:.3rem;background:var(--gl);color:#1a9c5b;font-size:.65rem;font-weight:700;padding:.2rem .58rem;border-radius:5px;border:1px solid rgba(26,156,91,.18);margin-bottom:1.15rem}
+.v3-tdot{width:5px;height:5px;border-radius:50%;background:#1a9c5b;animation:bdot 1.5s ease infinite}
+@keyframes bdot{0%,100%{opacity:1}50%{opacity:.18}}
+.v3-opts{display:flex;flex-direction:column;gap:.6rem}
+.v3-opt{display:flex;align-items:center;gap:.75rem;padding:.8rem .95rem;border:1px solid var(--rule);border-radius:10px;cursor:pointer;transition:all .22s;color:var(--k);text-decoration:none}
+.v3-opt:hover{border-color:var(--b);background:var(--bl);transform:translateX(3px)}
+.v3-ico{flex-shrink:0;color:var(--mid);transition:color .2s}
+.v3-opt:hover .v3-ico{color:var(--b)}
+.v3-name{font-size:.875rem;font-weight:500}
+.v3-desc{font-size:.7rem;color:var(--dim)}
+.v3-arr{margin-left:auto;color:var(--dim);transition:transform .2s}
+.v3-opt:hover .v3-arr{transform:translateX(3px);color:var(--b)}
+/* ATS rings section */
+.ring-row{display:flex;justify-content:center;align-items:center;gap:5rem;flex-wrap:wrap;margin-bottom:2rem}
+.ring-item{text-align:center}
+.rw{position:relative;width:110px;height:110px;margin:0 auto .6rem}
+.rw svg{transform:rotate(-90deg)}
+.rw-bg{fill:none;stroke:rgba(0,0,0,.06);stroke-width:7}
+.rw-fill{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:318}
+.ri-b{stroke:var(--b)}.ri-g{stroke:#1a9c5b}.ri-a{stroke:#c97d1a}
+.rw-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.45rem;font-weight:800;color:var(--k)}
+.ring-lbl{font-size:.72rem;color:var(--mid);font-weight:500}
+.ring-legend{display:flex;gap:2rem;flex-wrap:wrap;justify-content:center}
+.rl-item{display:flex;align-items:center;gap:.42rem;font-size:.82rem;color:var(--mid)}
+.rl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="spb"></div>
+<nav id="main-nav">
+  <a href="index.html" class="logo">ResumeAI</a>
+  <ul class="nl">
+    <li><a href="how-it-works.html" data-page="how-it-works">How it works</a></li>
+    <li><a href="pricing.html" data-page="pricing">Pricing</a></li>
+    <li><a href="about.html" data-page="about">About</a></li>
+    <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+    <li><a href="login.html" class="btn-nav">Get started</a></li>
+  </ul>
+</nav>
+<div class="toast" id="toast"></div>
+<div style="padding-top:60px"></div>
+
+<div class="page-hero rv">
+  <div class="ph-inner">
+    <div class="eyebrow">How it works</div>
+    <div class="page-h" style="font-size:clamp(2.4rem,5vw,3.8rem)">From paste to hired<br>in 15 seconds.</div>
+    <p class="page-sub" style="margin:0 auto;max-width:520px">Three steps. No template-picking, no font choosing. Give us your resume and the job description — we give you the tailored version.</p>
+  </div>
+</div>
+
+<section class="page-sec" style="background:var(--bg)">
+<div class="W">
+  <div class="step-block rv">
+    <div>
+      <div class="step-n">1</div>
+      <div class="step-h">Upload your<br><em>existing</em> resume.</div>
+      <p class="step-p">Drop your current resume — however generic or out of date — and we parse it automatically. Or start from scratch with a 2-minute form.</p>
+      <div class="step-details">
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> PDF, DOCX, or plain text</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Automatic parsing — no reformatting</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> LinkedIn import available</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Choose your resume template</div>
+      </div>
+    </div>
+    <div class="vis vis1">
+      <div class="vis-bar"><div class="vd vdr"></div><div class="vd vdy"></div><div class="vd vdg"></div></div>
+      <div class="v1-body">
+        <div class="upload-big">
+          <div class="ub-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+          <div class="ub-main">Drop your resume here</div>
+          <div class="ub-hint">or click to browse files</div>
+          <div class="ub-fmts"><span class="ub-fmt">PDF</span><span class="ub-fmt">DOCX</span><span class="ub-fmt">TXT</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="step-block rev rv">
+    <div>
+      <div class="step-n">2</div>
+      <div class="step-h">Paste the job<br><em>description.</em></div>
+      <p class="step-p">Copy the URL or paste the text. Our AI reads every word — extracting the keywords, required skills, and tone — and rewrites your resume to match.</p>
+      <div class="step-details">
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Extracts 30–60 keywords per posting</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Understands required vs. nice-to-have</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Matches the tone and language of the role</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> ATS scoring runs in real time</div>
+      </div>
+    </div>
+    <div class="vis vis2">
+      <div class="v2-bar"><div class="vd vdr"></div><div class="vd vdy"></div><div class="vd vdg"></div><div class="v2-title">resumeai — processing</div></div>
+      <div class="v2-body">
+        <div class="v2l v2-d">$ resumeai tailor --resume base.pdf</div>
+        <div class="v2l v2g">✓ Parsed job description</div>
+        <div class="v2l v2b">→ Extracted 47 keywords</div>
+        <div class="v2l v2b">→ Role type: growth-stage product</div>
+        <div class="v2l v2w">&nbsp; Rewriting Summary…</div>
+        <div class="v2l v2w">&nbsp; Rewriting Experience (3 roles)…</div>
+        <div class="v2l v2w">&nbsp; Injecting keywords naturally…</div>
+        <div style="margin-top:.65rem">
+          <div class="v2-bar-row"><div class="v2-bar-lbl">Keywords</div><div class="v2-bar-trk"><div class="v2-bar-fil vfb"></div></div><div style="font-size:.64rem;color:rgba(255,255,255,.45);font-family:'Geist',sans-serif">94%</div></div>
+          <div class="v2-bar-row"><div class="v2-bar-lbl">Skills</div><div class="v2-bar-trk"><div class="v2-bar-fil vfg"></div></div><div style="font-size:.64rem;color:rgba(255,255,255,.45);font-family:'Geist',sans-serif">88%</div></div>
+          <div class="v2-bar-row"><div class="v2-bar-lbl">Format</div><div class="v2-bar-trk"><div class="v2-bar-fil vfa"></div></div><div style="font-size:.64rem;color:rgba(255,255,255,.45);font-family:'Geist',sans-serif">97%</div></div>
+        </div>
+        <div class="v2l v2g" style="margin-top:.65rem">✓ Done — 94% ATS match</div>
+      </div>
+    </div>
+  </div>
+  <div class="step-block rv">
+    <div>
+      <div class="step-n">3</div>
+      <div class="step-h">Download and<br><em>apply.</em></div>
+      <p class="step-p">Your tailored resume is ready. Export as PDF or Word, or share a live link. Clean, ATS-safe, designed to get past automated screening.</p>
+      <div class="step-details">
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> ATS-safe PDF — tested on major systems</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Editable Word export</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Shareable link for online applications</div>
+        <div class="sd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Every version saved in your tracker</div>
+      </div>
+    </div>
+    <div class="vis vis3">
+      <div class="vis-bar"><div class="vd vdr"></div><div class="vd vdy"></div><div class="vd vdg"></div></div>
+      <div class="v3-body">
+        <div class="v3-tag"><div class="v3-tdot"></div>Resume ready — 94% ATS match</div>
+        <div class="v3-opts">
+          <a href="login.html" class="v3-opt"><div class="v3-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div><div class="v3-name">Download PDF</div><div class="v3-desc">ATS-safe, clean formatting</div></div><div class="v3-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></a>
+          <a href="login.html" class="v3-opt"><div class="v3-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div><div class="v3-name">Download Word</div><div class="v3-desc">Fully editable .docx</div></div><div class="v3-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></a>
+          <a href="login.html" class="v3-opt"><div class="v3-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div><div class="v3-name">Copy shareable link</div><div class="v3-desc">Live URL for applications</div></div><div class="v3-arr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page-sec" style="background:var(--w)">
+<div class="W rv">
+  <div style="text-align:center;margin-bottom:3rem"><div class="eyebrow">ATS Score</div><div class="page-h">What the score actually means.</div></div>
+  <div class="ring-row">
+    <div class="ring-item">
+      <div class="rw"><svg viewBox="0 0 110 110" width="110" height="110"><circle class="rw-bg" cx="55" cy="55" r="48"/><circle class="rw-fill ri-b" cx="55" cy="55" r="48" stroke-dashoffset="19"/></svg><div class="rw-center">94%</div></div>
+      <div class="ring-lbl">Keyword match</div>
+    </div>
+    <div class="ring-item">
+      <div class="rw"><svg viewBox="0 0 110 110" width="110" height="110"><circle class="rw-bg" cx="55" cy="55" r="48"/><circle class="rw-fill ri-g" cx="55" cy="55" r="48" stroke-dashoffset="38"/></svg><div class="rw-center">88%</div></div>
+      <div class="ring-lbl">Skills alignment</div>
+    </div>
+    <div class="ring-item">
+      <div class="rw"><svg viewBox="0 0 110 110" width="110" height="110"><circle class="rw-bg" cx="55" cy="55" r="48"/><circle class="rw-fill ri-a" cx="55" cy="55" r="48" stroke-dashoffset="10"/></svg><div class="rw-center">97%</div></div>
+      <div class="ring-lbl">Format &amp; structure</div>
+    </div>
+  </div>
+  <div class="ring-legend">
+    <div class="rl-item"><div class="rl-dot" style="background:var(--b)"></div>Keywords: exact terms used in the job posting</div>
+    <div class="rl-item"><div class="rl-dot" style="background:#1a9c5b"></div>Skills: required tools, technologies, competencies</div>
+    <div class="rl-item"><div class="rl-dot" style="background:#c97d1a"></div>Format: ATS-parseable structure and layout</div>
+  </div>
+</div>
+</section>
+
+<section class="page-sec" style="background:var(--bg);padding:4rem 2.5rem 5rem;text-align:center">
+  <div class="rv" style="max-width:540px;margin:0 auto">
+    <div class="page-h" style="font-size:clamp(1.8rem,2.8vw,2.4rem);margin-bottom:.8rem">Ready to tailor your first resume?</div>
+    <p style="font-size:.97rem;color:var(--mid);line-height:1.72;margin-bottom:2rem">Start free. No credit card. Your first tailored resume is ready in under a minute.</p>
+    <a href="login.html" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--k);color:#fff;font-family:'Geist',sans-serif;font-size:.9rem;font-weight:600;padding:.84rem 2.2rem;border-radius:10px;text-decoration:none;transition:all .2s" onmouseover="this.style.opacity='.82';this.style.transform='translateY(-2px)'" onmouseout="this.style.opacity='1';this.style.transform='none'">Build my resume free <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></a>
+    <div style="margin-top:.85rem;font-size:.76rem;color:var(--dim)">Free plan · No card required · 2 minutes to start</div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo">ResumeAI</a>
+        <p>AI-powered resume tailoring. Built for people who want more interviews.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="affiliate.html">Refer &amp; Earn</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy policy</a>
+        <a href="#" onclick="showToast('Terms of service — coming soon');return false">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 ResumeAI. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy</a>
+        <a href="#" onclick="showToast('Terms — coming soon');return false">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+(()=>{
+  // scroll progress + nav raise
+  window.addEventListener('scroll',()=>{
+    const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+    const spb=document.getElementById('spb');if(spb&&h>0)spb.style.width=(s/h*100)+'%';
+    const nav=document.getElementById('main-nav');if(nav)nav.classList.toggle('raised',s>8);
+  },{passive:true});
+  // active nav link
+  const page=location.pathname.split('/').pop().replace('.html','');
+  document.querySelectorAll('[data-page]').forEach(a=>{
+    if(a.dataset.page===page)a.classList.add('active');
+  });
+  // reveal on scroll
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.07});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+})();
+// toast
+let _tT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

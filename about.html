@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>About — ResumeAI</title>
+  <style>
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+
+.page-hero{padding:8rem 2.5rem 5rem;background:var(--w);border-bottom:1px solid var(--rule)}
+.ph-inner{max-width:720px;margin:0 auto;text-align:center}
+.page-sec{padding:6rem 2.5rem;border-top:1px solid var(--rule)}
+.page-sec.alt{background:var(--w)}
+.sec-2col{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.25rem}
+.faq-item{border-bottom:1px solid var(--rule)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1.05rem 0;cursor:pointer;font-size:.9rem;font-weight:500;transition:color .2s;user-select:none}
+.faq-q:hover{color:var(--b)}
+.faq-ico{color:var(--dim);transition:transform .28s,color .28s;flex-shrink:0;font-size:1.1rem;line-height:1}
+.faq-item.open .faq-ico{transform:rotate(45deg);color:var(--b)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .32s ease,padding .32s}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:1rem}
+.faq-a p{font-size:.875rem;color:var(--mid);line-height:1.7}
+
+.story-text h2{font-family:'Fraunces',serif;font-size:clamp(1.5rem,2.2vw,1.9rem);font-weight:800;letter-spacing:-.03em;margin-bottom:.95rem;margin-top:2.75rem}
+.story-text h2:first-child{margin-top:0}
+.story-text p{font-size:.97rem;color:var(--mid);line-height:1.8;margin-bottom:1.1rem}
+.story-text p:last-child{margin-bottom:0}
+.story-text strong{color:var(--k)}
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.val-card{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:1.9rem;transition:background .25s,box-shadow .3s,transform .32s}
+.val-card:hover{background:var(--w);box-shadow:0 14px 36px rgba(0,0,0,.08);transform:translateY(-4px)}
+.val-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--b),#1a9c5b);transform:scaleX(0);transform-origin:left;transition:transform .32s}
+.val-card:hover::before{transform:scaleX(1)}
+.val-card{position:relative;overflow:hidden}
+.val-ico{color:var(--mid);margin-bottom:.85rem}
+.val-h{font-family:'Fraunces',serif;font-size:.98rem;font-weight:700;margin-bottom:.34rem}
+.val-p{font-size:.875rem;color:var(--mid);line-height:1.65}
+.contact-form{background:var(--w);border:1px solid var(--rule);border-radius:14px;padding:2.25rem;text-align:left}
+.cf-field{margin-bottom:1rem}
+.cf-label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:.36rem}
+.cf-input{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:.7rem .88rem;font-size:.88rem;color:var(--k);font-family:'Geist',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.cf-input:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(24,71,212,.08)}
+.cf-textarea{height:110px;resize:vertical}
+.cf-submit{width:100%;background:var(--k);color:#fff;border:none;border-radius:9px;padding:.76rem;font-family:'Geist',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .15s}
+.cf-submit:hover{opacity:.82}
+</style>
+</head>
+<body>
+<div id="spb"></div>
+<nav id="main-nav">
+  <a href="index.html" class="logo">ResumeAI</a>
+  <ul class="nl">
+    <li><a href="how-it-works.html" data-page="how-it-works">How it works</a></li>
+    <li><a href="pricing.html" data-page="pricing">Pricing</a></li>
+    <li><a href="about.html" data-page="about">About</a></li>
+    <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+    <li><a href="login.html" class="btn-nav">Get started</a></li>
+  </ul>
+</nav>
+<div class="toast" id="toast"></div>
+<div style="padding-top:60px"></div>
+
+<div class="page-hero rv">
+  <div class="ph-inner" style="text-align:left;max-width:720px">
+    <div class="eyebrow">About</div>
+    <div class="page-h" style="font-size:clamp(2.4rem,5vw,3.6rem)">We built the tool<br>we wished existed.</div>
+    <p class="page-sub" style="max-width:100%">Job searching is exhausting. Tailoring your resume for every application manually is worse. We built ResumeAI so you can spend your energy preparing for interviews — not rewriting bullet points.</p>
+  </div>
+</div>
+
+<section class="page-sec" style="background:var(--bg)">
+<div class="W">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start" class="rv">
+    <div class="story-text">
+      <h2>Why we built this.</h2>
+      <p>Most resume advice misses the point. Templates don't get you interviews — <strong>relevance does.</strong> Recruiters spend an average of 7 seconds scanning a resume. ATS systems reject candidates before anyone reads a single word.</p>
+      <p>The problem isn't your experience. It's whether your resume speaks the same language as the job posting.</p>
+      <h2>What we actually do.</h2>
+      <p>We don't make templates. We use AI to <strong>read the actual job description</strong> and rewrite your resume to match it — the specific keywords, the tone, the structure. Not keyword stuffing. Real rewriting that still sounds like you.</p>
+      <p>Then we score it. Before you send. So you know your odds before you apply.</p>
+      <h2>Where we are.</h2>
+      <p>We're early. We launched recently and we're actively building. The product works — but there's more we want to add. We're a small team, we move fast, and we ship regularly. If you have feedback, we actually read it.</p>
+    </div>
+    <div class="rv d1">
+      <div class="values-grid">
+        <div class="val-card"><div class="val-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="val-h">Relevance beats polish.</div><div class="val-p">A tailored resume beats a beautiful generic one every time.</div></div>
+        <div class="val-card"><div class="val-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="val-h">No fake social proof.</div><div class="val-p">We don't show testimonials we haven't earned. When users tell us their stories, we'll share them.</div></div>
+        <div class="val-card"><div class="val-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg></div><div class="val-h">Speed matters.</div><div class="val-p">Job searching is stressful enough. Every feature should save time, not add steps.</div></div>
+        <div class="val-card"><div class="val-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="val-h">Transparent pricing.</div><div class="val-p">No dark patterns. No hidden charges. Cancel instantly with no friction.</div></div>
+        <div class="val-card"><div class="val-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="val-h">Your data is yours.</div><div class="val-p">We don't sell your resume data or train on your personal information without consent.</div></div>
+        <div class="val-card"><div class="val-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="val-h">Ship and improve.</div><div class="val-p">We're early and honest about it. We'd rather ship something useful now and improve it fast.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page-sec" style="background:var(--w)" id="contact">
+<div class="W">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start" class="rv">
+    <div>
+      <div class="eyebrow">Get in touch</div>
+      <div class="page-h">We actually<br>read these.</div>
+      <p style="font-size:.97rem;color:var(--mid);line-height:1.74;margin-top:.8rem;max-width:380px">Feedback, bug reports, feature requests — send everything. We respond to everything, usually within 24 hours.</p>
+      <p style="font-size:.88rem;color:var(--dim);margin-top:1.5rem">Or email us directly at <a href="mailto:hello@resumeai.co" style="color:var(--b);text-decoration:none">hello@resumeai.co</a></p>
+    </div>
+    <div class="contact-form rv d1">
+      <div class="cf-field"><label class="cf-label">Your email</label><input class="cf-input" type="email" id="cf-email" placeholder="you@email.com"/></div>
+      <div class="cf-field"><label class="cf-label">Subject</label><input class="cf-input" type="text" id="cf-subject" placeholder="Bug report, feature request, just saying hi…"/></div>
+      <div class="cf-field"><label class="cf-label">Message</label><textarea class="cf-input cf-textarea" id="cf-msg" placeholder="Tell us what's on your mind…"></textarea></div>
+      <button class="cf-submit" onclick="submitContact()">Send message</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<script>
+const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function submitContact(){
+  const email=document.getElementById('cf-email')?.value.trim();
+  const msg=document.getElementById('cf-msg')?.value.trim();
+  if(!isEmail(email)||!msg){showToast('Please fill in all fields');return;}
+  const btn=document.querySelector('.cf-submit');if(btn){btn.disabled=true;btn.textContent='Sending…';}
+  setTimeout(()=>{
+    if(btn){btn.disabled=false;btn.textContent='Send message';}
+    document.querySelectorAll('.cf-input').forEach(i=>i.value='');
+    showToast('Message sent — we\'ll get back to you within 24h','ok');
+  },1400);
+}
+</script>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo">ResumeAI</a>
+        <p>AI-powered resume tailoring. Built for people who want more interviews.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="affiliate.html">Refer &amp; Earn</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy policy</a>
+        <a href="#" onclick="showToast('Terms of service — coming soon');return false">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 ResumeAI. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy</a>
+        <a href="#" onclick="showToast('Terms — coming soon');return false">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+(()=>{
+  // scroll progress + nav raise
+  window.addEventListener('scroll',()=>{
+    const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+    const spb=document.getElementById('spb');if(spb&&h>0)spb.style.width=(s/h*100)+'%';
+    const nav=document.getElementById('main-nav');if(nav)nav.classList.toggle('raised',s>8);
+  },{passive:true});
+  // active nav link
+  const page=location.pathname.split('/').pop().replace('.html','');
+  document.querySelectorAll('[data-page]').forEach(a=>{
+    if(a.dataset.page===page)a.classList.add('active');
+  });
+  // reveal on scroll
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.07});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+})();
+// toast
+let _tT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>

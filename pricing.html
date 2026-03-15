@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <title>Pricing — ResumeAI</title>
+  <style>
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:   #f5f4ef;
+  --w:    #ffffff;
+  --k:    #0d0c0a;
+  --k2:   #1a1916;
+  --rule: #e2ddd3;
+  --mid:  #68645e;
+  --dim:  #a09a92;
+  --b:    #1847d4;
+  --bl:   #eef1fd;
+  --bb:   rgba(24,71,212,.12);
+  --rad:  10px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--k);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ─── PROGRESS BAR ─── */
+#spb{position:fixed;top:0;left:0;height:2px;background:var(--b);z-index:9999;width:0;transition:width .1s linear}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;padding:0 2.5rem;background:rgba(245,244,239,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+nav.raised{box-shadow:0 1px 24px rgba(0,0,0,.07)}
+.logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;margin-right:auto;transition:opacity .15s}
+.logo:hover{opacity:.65}
+.nl{list-style:none;display:flex;align-items:center;gap:0}
+.nl li a{font-size:.84rem;color:var(--mid);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:color .15s;position:relative}
+.nl li a:not(.btn-nav)::after{content:'';position:absolute;bottom:0px;left:.8rem;right:.8rem;height:1px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nl li a:not(.btn-nav):hover{color:var(--k)}
+.nl li a:not(.btn-nav):hover::after,.nl li a.active::after{transform:scaleX(1)}
+.nl li a.active{color:var(--k)}
+.btn-nav{background:var(--k)!important;color:#fff!important;font-weight:500!important;border-radius:8px!important;padding:.38rem .9rem!important;margin-left:.5rem;transition:opacity .15s,transform .15s!important}
+.btn-nav:hover{opacity:.8!important;transform:translateY(-1px)!important}
+
+/* ─── FOOTER ─── */
+.site-footer{background:var(--w);border-top:1px solid var(--rule);padding:3.5rem 2.5rem 2rem}
+.footer-inner{max-width:1060px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem}
+.footer-brand .footer-logo{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--k);text-decoration:none;display:inline-block;margin-bottom:.6rem;transition:opacity .15s}
+.footer-brand .footer-logo:hover{opacity:.65}
+.footer-brand p{font-size:.82rem;color:var(--dim);line-height:1.65;max-width:220px;margin-top:.5rem}
+.footer-col h4{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:.85rem}
+.footer-col a{display:block;font-size:.84rem;color:var(--mid);text-decoration:none;margin-bottom:.42rem;transition:color .15s}
+.footer-col a:hover{color:var(--k)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:1.4rem}
+.footer-copy{font-size:.76rem;color:var(--dim)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--dim);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--k)}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--k);color:#fff;font-size:.83rem;font-weight:500;padding:.65rem 1.35rem;border-radius:100px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;max-width:92vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1a9c5b}
+.toast.err{background:#dc2626}
+
+/* ─── SHARED UTILITIES ─── */
+.W{max-width:1060px;margin:0 auto;padding:0 2.5rem}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:.6rem}
+.page-h{font-family:'Fraunces',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-bottom:.75rem}
+.page-sub{font-size:.95rem;color:var(--mid);line-height:1.76;max-width:500px}
+hr.rule{border:none;border-top:1px solid var(--rule)}
+
+/* ─── SHARED JS ─── */
+
+
+.page-hero{padding:8rem 2.5rem 5rem;background:var(--w);border-bottom:1px solid var(--rule)}
+.ph-inner{max-width:720px;margin:0 auto;text-align:center}
+.page-sec{padding:6rem 2.5rem;border-top:1px solid var(--rule)}
+.page-sec.alt{background:var(--w)}
+.sec-2col{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.25rem}
+.faq-item{border-bottom:1px solid var(--rule)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1.05rem 0;cursor:pointer;font-size:.9rem;font-weight:500;transition:color .2s;user-select:none}
+.faq-q:hover{color:var(--b)}
+.faq-ico{color:var(--dim);transition:transform .28s,color .28s;flex-shrink:0;font-size:1.1rem;line-height:1}
+.faq-item.open .faq-ico{transform:rotate(45deg);color:var(--b)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .32s ease,padding .32s}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:1rem}
+.faq-a p{font-size:.875rem;color:var(--mid);line-height:1.7}
+
+.price-grid{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:1.2rem;align-items:start;max-width:920px;margin:0 auto}
+.pcard{background:var(--w);border:1px solid var(--rule);border-radius:15px;padding:2.1rem;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .35s,border-color .3s;cursor:default}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 22px 52px rgba(0,0,0,.09)}
+.pcard-pro{border-color:var(--b);padding:2.5rem 2.1rem;box-shadow:0 4px 16px rgba(24,71,212,.08)}
+.pcard-pro:hover{box-shadow:0 24px 56px rgba(24,71,212,.13)}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;transform:scaleX(0);transform-origin:left;transition:transform .36s ease}
+.pcard:hover::before{transform:scaleX(1)}
+.pcard-free::before{background:var(--b)}
+.pcard-pro::before{background:linear-gradient(90deg,var(--b),#1a9c5b);transform:scaleX(1)}
+.pcard-lifetime::before{background:#1a9c5b}
+.pbadge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--b);color:#fff;font-size:.64rem;font-weight:700;padding:.26rem .88rem;border-radius:0 0 9px 9px;letter-spacing:.04em;text-transform:uppercase}
+.pname{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:.8rem;margin-top:.25rem}
+.pprice-row{display:flex;align-items:baseline;gap:.28rem;margin-bottom:.15rem}
+.pprice{font-family:'Fraunces',serif;font-size:3.2rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+.pprice-pro{color:var(--b)}
+.pper{font-size:.78rem;color:var(--dim)}
+.pper-line{font-size:.76rem;color:var(--dim);margin-bottom:.3rem}
+.psaving{font-size:.7rem;font-weight:600;color:#1a9c5b;background:var(--gl);border:1px solid rgba(26,156,91,.18);border-radius:5px;padding:.14rem .46rem;display:inline-block;margin-bottom:1.3rem}
+.ptagline{font-size:.82rem;color:var(--mid);line-height:1.55;margin-bottom:1.3rem;padding-bottom:1.2rem;border-bottom:1px solid var(--rule)}
+.plist{list-style:none;margin-bottom:1.6rem;display:flex;flex-direction:column;gap:.45rem}
+.plist li{font-size:.84rem;color:var(--mid);display:flex;align-items:flex-start;gap:.5rem;line-height:1.5;transition:color .2s}
+.pcard:hover .plist li{color:var(--k)}
+.plist li svg{flex-shrink:0;margin-top:.12rem}
+.plist li.dim{opacity:.42}
+.plist li.dim svg{color:var(--rule)!important}
+.pbtn{display:block;text-align:center;padding:.7rem;border-radius:9px;font-size:.88rem;font-weight:500;text-decoration:none;border:1px solid var(--rule);color:var(--k);font-family:'Geist',sans-serif;transition:all .2s}
+.pbtn:hover{background:var(--bg);border-color:var(--mid);transform:translateY(-1px)}
+.pbtn-pro{background:var(--b);color:#fff;border-color:var(--b)}
+.pbtn-pro:hover{background:#1439b8;border-color:#1439b8}
+.pbtn-note{font-size:.7rem;color:var(--dim);text-align:center;margin-top:.55rem}
+.pc-proof{display:flex;align-items:center;gap:.5rem;margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--rule)}
+.pc-pavs{display:flex}
+.pca{width:20px;height:20px;border-radius:50%;border:2px solid var(--w);margin-left:-5px;font-size:.5rem;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center}
+.pca:first-child{margin-left:0}
+.pca1{background:linear-gradient(135deg,#f59e0b,#ef4444)}.pca2{background:linear-gradient(135deg,#10b981,#0ea5e9)}.pca3{background:linear-gradient(135deg,#818cf8,#ec4899)}
+.pc-proof-txt{font-size:.68rem;color:var(--dim)}
+.billing-toggle{display:inline-flex;align-items:center;gap:.65rem;background:var(--bg);border:1px solid var(--rule);border-radius:100px;padding:.3rem .45rem;margin-bottom:3rem}
+.tog{font-size:.82rem;font-weight:500;color:var(--mid);padding:.32rem .88rem;border-radius:100px;cursor:pointer;transition:all .22s;border:none;background:transparent;font-family:'Geist',sans-serif}
+.tog.on{background:var(--k);color:#fff}
+.tog-save{font-size:.7rem;font-weight:600;color:#1a9c5b;background:var(--gl);border:1px solid rgba(26,156,91,.18);border-radius:100px;padding:.18rem .55rem}
+.cmp-table{width:100%;border-collapse:collapse;background:var(--w);border-radius:13px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 4px 8px rgba(0,0,0,.04),0 14px 36px rgba(0,0,0,.05)}
+.cmp-table thead th{padding:.82rem 1.35rem;background:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-align:center;border-bottom:1px solid var(--rule)}
+.cmp-table thead th:first-child{text-align:left}
+.cmp-table thead th.th-pro{background:var(--bl);color:var(--b)}
+.cmp-table tbody tr{border-bottom:1px solid var(--rule);transition:background .18s}
+.cmp-table tbody tr:hover{background:var(--bg)}
+.cmp-table tbody tr:last-child{border-bottom:none}
+.cmp-table tbody td{padding:.8rem 1.35rem;font-size:.84rem;color:var(--mid);text-align:center;vertical-align:middle}
+.cmp-table tbody td:first-child{text-align:left;color:var(--k);font-weight:500}
+.cmp-table tbody td.td-pro{background:rgba(24,71,212,.03)}
+</style>
+</head>
+<body>
+<div id="spb"></div>
+<nav id="main-nav">
+  <a href="index.html" class="logo">ResumeAI</a>
+  <ul class="nl">
+    <li><a href="how-it-works.html" data-page="how-it-works">How it works</a></li>
+    <li><a href="pricing.html" data-page="pricing">Pricing</a></li>
+    <li><a href="about.html" data-page="about">About</a></li>
+    <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+    <li><a href="login.html" class="btn-nav">Get started</a></li>
+  </ul>
+</nav>
+<div class="toast" id="toast"></div>
+<div style="padding-top:60px"></div>
+
+<div class="page-hero rv">
+  <div class="ph-inner">
+    <div class="eyebrow">Pricing</div>
+    <div class="page-h" style="font-size:clamp(2.4rem,5vw,3.8rem)">Start free.<br>Pay when it works.</div>
+    <p class="page-sub" style="margin:0 auto;max-width:480px">No credit card to get started. Most people get their first interview before they need to pay.</p>
+  </div>
+</div>
+
+<section class="page-sec" style="padding:4rem 2.5rem 5rem">
+  <div class="W" style="text-align:center">
+    <div class="billing-toggle">
+      <button class="tog on" id="tog-m" onclick="setToggle('m')">Monthly</button>
+      <button class="tog" id="tog-y" onclick="setToggle('y')">Yearly <span class="tog-save">Save 25%</span></button>
+    </div>
+    <div class="price-grid rv">
+      <div class="pcard pcard-free">
+        <div class="pname">Free</div>
+        <div class="pprice-row"><div class="pprice">$0</div></div>
+        <div class="pper-line">forever</div>
+        <div class="ptagline">Good for trying it out. Limited but real.</div>
+        <ul class="plist">
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>3 tailored resumes / month</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>ATS score checker</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>PDF export</span></li>
+          <li class="dim"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> <span>Cover letter generator</span></li>
+          <li class="dim"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> <span>Application tracker</span></li>
+          <li class="dim"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> <span>Word export</span></li>
+        </ul>
+        <a href="login.html" class="pbtn">Get started free</a>
+      </div>
+      <div class="pcard pcard-pro">
+        <div class="pbadge">Most popular</div>
+        <div class="pname">Pro</div>
+        <div class="pprice-row"><div class="pprice pprice-pro" id="pro-price">$12</div><div class="pper" id="pro-suf">/ month</div></div>
+        <div class="pper-line" id="pro-per">billed monthly — cancel anytime</div>
+        <div class="psaving" id="pro-saving" style="display:none">You save $36/yr vs monthly</div>
+        <div class="ptagline">Everything you need to get more interviews.</div>
+        <ul class="plist">
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <strong>Unlimited</strong> tailored resumes</li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>ATS score checker</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>Cover letter generator</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>Application tracker</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>PDF + Word export</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>LinkedIn import</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>Priority support</span></li>
+        </ul>
+        <a href="login.html" class="pbtn pbtn-pro">Start 7-day free trial</a>
+        <div class="pbtn-note">No card required for trial</div>
+        <div class="pc-proof">
+          <div class="pc-pavs"><div class="pca pca1">A</div><div class="pca pca2">M</div><div class="pca pca3">J</div></div>
+          <div class="pc-proof-txt">Chosen by most active job seekers</div>
+        </div>
+      </div>
+      <div class="pcard pcard-lifetime">
+        <div class="pname">Lifetime</div>
+        <div class="pprice-row"><div class="pprice">$49</div></div>
+        <div class="pper-line">one-time payment</div>
+        <div class="psaving">Pays off in 4 months vs Pro</div>
+        <div class="ptagline">Pay once, own it forever. Best for serious job seekers.</div>
+        <ul class="plist">
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>Everything in Pro</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>All future updates — forever</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>Early access to new features</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <span>Priority support</span></li>
+          <li style="color:var(--k)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg> <strong>No recurring charges. Ever.</strong></li>
+        </ul>
+        <a href="login.html" class="pbtn">Buy once, keep forever</a>
+        <div class="pbtn-note">Introductory price — may increase</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-sec page-sec.alt" style="padding-top:0 2.5rem 5rem;background:var(--bg)">
+  <div class="W rv">
+    <div style="text-align:center;margin-bottom:2.5rem"><div class="eyebrow">Full comparison</div><div class="page-h" style="font-size:clamp(1.8rem,2.5vw,2.3rem)">Everything side by side.</div></div>
+    <table class="cmp-table">
+      <thead><tr>
+        <th style="width:38%">Feature</th><th>Free</th><th class="th-pro">Pro</th><th>Lifetime</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Resumes per month</td><td>3</td><td class="td-pro"><strong>Unlimited</strong></td><td><strong>Unlimited</strong></td></tr>
+        <tr><td>ATS score checker</td><td><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td><td class="td-pro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td><td><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td></tr>
+        <tr><td>Cover letter generator</td><td style="color:var(--rule)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></td><td class="td-pro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td><td><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td></tr>
+        <tr><td>Application tracker</td><td style="color:var(--rule)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></td><td class="td-pro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td><td><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td></tr>
+        <tr><td>Export formats</td><td>PDF only</td><td class="td-pro">PDF + Word + Link</td><td>PDF + Word + Link</td></tr>
+        <tr><td>LinkedIn import</td><td style="color:var(--rule)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></td><td class="td-pro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td><td><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg></td></tr>
+        <tr><td>Future updates</td><td>Standard</td><td class="td-pro">Standard</td><td><strong>All, forever</strong></td></tr>
+        <tr><td>Recurring cost</td><td>None</td><td class="td-pro">$12/mo or $9/mo yearly</td><td><strong>None — ever</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="page-sec" style="padding:4rem 2.5rem 5rem">
+  <div style="max-width:640px;margin:0 auto" class="rv">
+    <div style="text-align:center;margin-bottom:2.25rem"><div class="page-h" style="font-size:clamp(1.6rem,2.2vw,2rem)">Common questions.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Do I need a credit card to start?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>No. The free plan requires no card. The Pro trial also starts without payment — you only add details if you continue after 7 days.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I cancel anytime?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>Yes, instantly from your account settings. No waiting, no email, no questions asked. Access continues until end of billing period.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What counts as a "tailored resume"?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>Each time you generate a new AI-tailored version for a specific job description. Editing or downloading existing versions does not count.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Is the Lifetime deal really lifetime?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>Yes. One payment, access forever including all future updates and features. No hidden renewals. The introductory price may increase as the product matures.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What if I'm not satisfied?</span><span class="faq-ico">+</span></div><div class="faq-a"><p>If you upgrade to Pro and aren't happy within the first 7 days, contact us for a full refund. No questions asked.</p></div></div>
+  </div>
+</section>
+
+<script>
+function setToggle(m){
+  document.getElementById('tog-m').classList.toggle('on',m==='m');
+  document.getElementById('tog-y').classList.toggle('on',m==='y');
+  const price=document.getElementById('pro-price');const suf=document.getElementById('pro-suf');
+  const per=document.getElementById('pro-per');const saving=document.getElementById('pro-saving');
+  if(m==='y'){price.textContent='$9';suf.textContent='/ month';per.textContent='billed $108/yr — cancel anytime';saving.style.display='inline-block';}
+  else{price.textContent='$12';suf.textContent='/ month';per.textContent='billed monthly — cancel anytime';saving.style.display='none';}
+}
+function toggleFaq(q){
+  const item=q.parentElement;
+  const was=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!was)item.classList.add('open');
+}
+</script>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo">ResumeAI</a>
+        <p>AI-powered resume tailoring. Built for people who want more interviews.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="affiliate.html">Refer &amp; Earn</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy policy</a>
+        <a href="#" onclick="showToast('Terms of service — coming soon');return false">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 ResumeAI. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#" onclick="showToast('Privacy policy — coming soon');return false">Privacy</a>
+        <a href="#" onclick="showToast('Terms — coming soon');return false">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+(()=>{
+  // scroll progress + nav raise
+  window.addEventListener('scroll',()=>{
+    const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+    const spb=document.getElementById('spb');if(spb&&h>0)spb.style.width=(s/h*100)+'%';
+    const nav=document.getElementById('main-nav');if(nav)nav.classList.toggle('raised',s>8);
+  },{passive:true});
+  // active nav link
+  const page=location.pathname.split('/').pop().replace('.html','');
+  document.querySelectorAll('[data-page]').forEach(a=>{
+    if(a.dataset.page===page)a.classList.add('active');
+  });
+  // reveal on scroll
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.07});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+})();
+// toast
+let _tT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(_tT);_tT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
