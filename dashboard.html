@@ -682,10 +682,42 @@ function showView(name,btn){
 }
 
 // builder
-let resumesBuilt=0;
-const PLAN_LIMIT=3;
+let resumesBuilt = parseInt(localStorage.getItem('resumesBuilt') || '0');
+const PLAN_LIMIT = 3;
+
+function updatePlanUI() {
+  const qc = document.querySelector('.qs-card:nth-child(1) .qs-value');
+  if(qc) qc.textContent = resumesBuilt;
+  const pm = document.querySelector('.plan-meta');
+  if(pm) pm.innerHTML = `${resumesBuilt} of ${PLAN_LIMIT} resumes used this month`;
+  
+  const pf = document.querySelector('.plan-bar-fill');
+  if(pf) pf.style.width = Math.min((resumesBuilt / PLAN_LIMIT) * 100, 100) + '%';
+
+  const btn = document.getElementById('run-btn');
+  if(resumesBuilt >= PLAN_LIMIT) {
+    if(btn) {
+      btn.disabled = true;
+      btn.classList.add('locked');
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Limit reached — Upgrade required';
+      btn.onclick = () => showToast('Weekly limit reached. Upgrade to Pro for unlimited resumes.','err');
+    }
+  } else {
+    if(btn) {
+       btn.disabled = false;
+       btn.classList.remove('locked');
+       btn.onclick = runBuilder;
+       const txt = document.getElementById('run-txt');
+       if(txt && resumesBuilt > 0) txt.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Tailor another`;
+    }
+  }
+}
+
+// initialize UI on load
+document.addEventListener('DOMContentLoaded', updatePlanUI);
+
 function runBuilder(){
-  if(resumesBuilt>=PLAN_LIMIT){
+  if(resumesBuilt >= PLAN_LIMIT) {
     showToast('Weekly limit reached. Upgrade to Pro for unlimited resumes.','err');
     return;
   }
@@ -715,22 +747,13 @@ function runBuilder(){
     [['sb0','94%'],['sb1','88%'],['sb2','97%']].forEach(([id,w],i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.style.width=w;},i*180));
     
     resumesBuilt++;
-    document.querySelector('.qs-card:nth-child(1) .qs-value').textContent=resumesBuilt;
-    document.querySelector('.plan-meta').innerHTML=`${resumesBuilt} of ${PLAN_LIMIT} resumes used this month`;
-    
-    if(resumesBuilt>=PLAN_LIMIT){
-      if(btn){
-        btn.disabled=true;
-        btn.classList.add('locked');
-        btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Limit reached — Upgrade required';
-        btn.onclick = () => showToast('Weekly limit reached. Upgrade to Pro for unlimited resumes.','err');
-      }
-    } else {
-      if(btn)btn.disabled=false;
-      if(txt)txt.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Tailor another`;
-    }
+    localStorage.setItem('resumesBuilt', resumesBuilt.toString());
+    updatePlanUI();
     
     if(sp)sp.style.display='none';
+    if(resumesBuilt < PLAN_LIMIT) {
+      if(txt) txt.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg> Tailor another`;
+    }
     showToast('Resume tailored — 94% ATS match','ok');
   },3900);
 }
